@@ -90,7 +90,6 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	auto sprite = Sprite::Create("uvChecker.png");
 	Vector2 position = { 0.0f, 0.0f };
 	float rotation = 0.0f;
-	Vector2 size = { 256.0f, 256.0f };
 	Vector2 anchor_point = { 0.5f, 0.5f };
 
 	//モデル
@@ -181,7 +180,6 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		if (ImGui::CollapsingHeader("Sprite")) {
 			ImGui::DragFloat2("position###SpritePosition", &position.x, 1.0f);
 			ImGui::DragFloat("rotation###SpriteRotation", &rotation, 0.01f);
-			ImGui::DragFloat2("size###SpriteSize", &size.x, 1.0f);
 			ImGui::DragFloat2("anchor point###SpriteAnchorPoint", &anchor_point.x, 0.1f);
 		}
 
@@ -230,7 +228,6 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 		//スプライト適用
 		sprite->SetPosition(position);
-		sprite->SetSize(size);
 		sprite->SetRotation(rotation);
 		sprite->SetAnchorPoint(anchor_point);
 

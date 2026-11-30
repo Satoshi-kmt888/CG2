@@ -50,11 +50,23 @@ public:
 	// accessor
 	//=========================================================
 
-	const Vector4& GetColor() const { return m_material->GetColor(); }
-	uint32_t GetLightType() const { return m_material->GetLightType(); }
 	const WorldTransform& GetUVTransform() const { return m_material->GetTransform(); }
 
+	const Vector2& GetPosition() const { return m_position; }
+	float GetRotation() const { return m_rotation; }
+	const Vector2& GetSize() const { return m_size; }
+	const Vector2& GetAnchorPoint() const { return m_anchor_point; }
+	const Vector4& GetColor() const { return m_material->GetColor(); }
+
+	bool IsFlipX() const { return m_is_flip_x; }
+	bool IsFlipY() const { return m_is_flip_y; }
+
+	const Vector2& GetTextureLeftTop() const { return m_texture_left_top; }
+	const Vector2& GetTextureSize() const { return m_texture_size; }
+
 	//---------------------------------------------------------
+
+	void SetUVTransform(const WorldTransform& transform) { m_material->SetTransform(transform); }
 
 	void SetPosition(const Vector2& position) { m_position = position; }
 	void SetRotation(float rotation) { m_rotation = rotation; }
@@ -62,12 +74,21 @@ public:
 	void SetAnchorPoint(const Vector2& anchor_point) { m_anchor_point = anchor_point; }
 	void SetColor(const Vector4& color) { m_material->SetColor(color); }
 
-	void SetUVTransform(const WorldTransform& transform) { m_material->SetTransform(transform); }
+	void SetIsFlipX(bool is_flip_x) { m_is_flip_x = is_flip_x; }
+	void SetIsFlipY(bool is_flip_y) { m_is_flip_y = is_flip_y; }
+
+	void SetTextureLeftTop(const Vector2& texture_left_top) { m_texture_left_top = texture_left_top; }
+	void SetTextureSize(const Vector2& texture_size) { m_texture_size = texture_size; }
 
 private:
 	//=========================================================
 	// private methods
 	//=========================================================
+
+	/// <summary>
+	/// テクスチャサイズをイメージに合わせる
+	/// </summary>
+	void AdjustTextureSize(const std::string& filename);
 
 	//=========================================================
 	// private variables
@@ -81,9 +102,18 @@ private:
 
 	WorldTransform m_world_transform{};
 
+	//基本操作
 	Vector2 m_position{};
 	float m_rotation{};
 	Vector2 m_size{};
 	Vector2 m_anchor_point{};
 	Vector4 m_color{};
+
+	//フリップ
+	bool m_is_flip_x = false;
+	bool m_is_flip_y = false;
+
+	//範囲切り取り
+	Vector2 m_texture_left_top{};
+	Vector2 m_texture_size = {64.0f, 64.0f};
 };

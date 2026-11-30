@@ -65,6 +65,12 @@ const TextureData& TextureManager::Load(const std::string& filePath) {
 	return m_data_map[filePath];
 }
 
+const DirectX::TexMetadata& TextureManager::GetMetadata(const std::string& file_path) {
+	auto it = m_data_map.find(file_path);
+	assert(it != m_data_map.end());
+	return it->second.metadata;
+}
+
 DirectX::ScratchImage TextureManager::ReadFile(const std::string& filePath) {
 	//テクスチャを読み込んで扱えるようにする
 	DirectX::ScratchImage image{};

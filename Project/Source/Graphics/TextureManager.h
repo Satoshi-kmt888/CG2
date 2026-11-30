@@ -2,6 +2,7 @@
 
 #include "Graphics/DescriptorManager.h"
 
+#include <cstdint>
 #include <d3d12.h>
 #include <DirectXTex.h>
 #include <string>
@@ -36,7 +37,13 @@ public:
 
 	void Finalize();
 
-	const TextureData& Load(const std::string& filePath);
+	const TextureData& Load(const std::string& file_path);
+
+	//=========================================================
+	// accessor
+	//=========================================================
+
+	const DirectX::TexMetadata& GetMetadata(const std::string& file_path);
 
 private:
 	//=========================================================
@@ -55,7 +62,7 @@ private:
 	/// </summary>
 	/// <param name="filePath"></param>
 	/// <returns></returns>
-	DirectX::ScratchImage ReadFile(const std::string& filePath);
+	DirectX::ScratchImage ReadFile(const std::string& file_path);
 
 	/// <summary>
 	/// 画像データをGPU(VRAM)へ転送する
@@ -63,7 +70,7 @@ private:
 	/// <param name="texture"></param>
 	/// <param name="mipImages"></param>
 	/// <returns></returns>
-	[[nodiscard]] Microsoft::WRL::ComPtr<ID3D12Resource> UploadTextureData(ID3D12Resource* texture, const DirectX::ScratchImage& mipImages);
+	[[nodiscard]] Microsoft::WRL::ComPtr<ID3D12Resource> UploadTextureData(ID3D12Resource* texture, const DirectX::ScratchImage& mip_images);
 
 	//--- 内部変数 ---
 
