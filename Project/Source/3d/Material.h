@@ -68,6 +68,8 @@ public:
 	void SetColor(const Vector4& color) { m_buffer->color = color; }
 	void SetLightType(int32_t lightType) { m_buffer->lightType = lightType; }
 	void SetTransform(const WorldTransform& transform) { transform_ = transform; }
+	void SetUVScale(const Vector3& uv_scale) { transform_.scale = uv_scale; }
+	void SetUVTranslation(const Vector3& uv_translation) { transform_.translation = uv_translation; }
 
 private:
 	//=========================================================

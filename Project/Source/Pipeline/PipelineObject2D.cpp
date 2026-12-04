@@ -58,7 +58,7 @@ bool PipelineObject2D::Initialize(ID3D12Device* device) {
 		.AddInputLayout("POSITION", DXGI_FORMAT_R32G32B32A32_FLOAT, 0)
 		.AddInputLayout("TEXCOORD", DXGI_FORMAT_R32G32_FLOAT, 0)
 		.AddInputLayout("NORMAL", DXGI_FORMAT_R32G32B32_FLOAT, 0)
-		.SetBlendState(BlendStates::None())
+		.SetBlendState(BlendStates::Alpha())
 		.SetRasterizerState(RasterizerStates::NoCull())
 		.SetDepthStencilState(DepthStencilStates::Disable());
 

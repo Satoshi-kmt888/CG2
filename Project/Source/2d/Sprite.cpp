@@ -28,26 +28,14 @@ std::unique_ptr<Sprite> Sprite::Create(const std::string& filename) {
 
 	/*--- メッシュを生成 ---*/
 
-	const DirectX::TexMetadata& metadata = TextureManager::GetInstance()->GetMetadata("Resource/" + filename);
-
-	float left = 0.0f - sprite->m_anchor_point.x;
-	float top = 0.0f - sprite->m_anchor_point.y;
-	float right = 1.0f - sprite->m_anchor_point.x;
-	float bottom = 1.0f - sprite->m_anchor_point.y;
-
 	//画像サイズを合わせる
 	sprite->AdjustTextureSize(filename);
-	sprite->m_texture_size = sprite->m_size;
-	float tex_left = sprite->m_texture_left_top.x / static_cast<float>(metadata.width);
-	float tex_top = sprite->m_texture_left_top.y / static_cast<float>(metadata.height);
-	float tex_right = (sprite->m_texture_left_top.x + sprite->m_texture_size.x) / static_cast<float>(metadata.width);
-	float tex_bottom = (sprite->m_texture_left_top.y + sprite->m_texture_size.y) / static_cast<float>(metadata.height);
 
 	std::array<Mesh::VertexData, 4> vertices = { {
-		{ { left, top, 0.0f, 1.0f },{ tex_left, tex_top },{ 0.0f, 0.0f, -1.0f } }, // 左上
-		{ { right, top, 0.0f, 1.0f },{ tex_right, tex_top },{ 0.0f, 0.0f, -1.0f } }, // 右上
-		{ { left, bottom, 0.0f, 1.0f },{ tex_left, tex_bottom },{ 0.0f, 0.0f, -1.0f } }, // 左下
-		{ { right, bottom, 0.0f, 1.0f },{ tex_right, tex_bottom },{ 0.0f, 0.0f, -1.0f } }, // 右下
+		{ { 0.0f, 0.0f, 0.0f, 1.0f },{ 0.0f, 0.0f },{ 0.0f, 0.0f, -1.0f } }, // 左上
+		{ { 1.0f, 0.0f, 0.0f, 1.0f },{ 1.0f, 0.0f },{ 0.0f, 0.0f, -1.0f } }, // 右上
+		{ { 0.0f, 1.0f, 0.0f, 1.0f },{ 0.0f, 1.0f },{ 0.0f, 0.0f, -1.0f } }, // 左下
+		{ { 1.0f, 1.0f, 0.0f, 1.0f },{ 1.0f, 1.0f },{ 0.0f, 0.0f, -1.0f } }, // 右下
 	} };
 
 	for (const auto& vertex : vertices) {
@@ -92,6 +80,26 @@ void Sprite::Draw() {
 	m_buffer->wvp = m_buffer->world * mat_projection;
 	command_list->SetGraphicsRootConstantBufferView(1, m_buffer.GetGPUAddress());
 
+	const float tex_w = m_texture_base_size.x;
+	const float tex_h = m_texture_base_size.y;
+
+	float uv_scale_x = (tex_w > 0.0f) ? (m_texture_size.x / tex_w) : 1.0f;
+	float uv_scale_y = (tex_h > 0.0f) ? (m_texture_size.y / tex_h) : 1.0f;
+	float uv_trans_x = (tex_w > 0.0f) ? (m_texture_left_top.x / tex_w) : 0.0f;
+	float uv_trans_y = (tex_h > 0.0f) ? (m_texture_left_top.y / tex_h) : 0.0f;
+
+	if (m_is_flip_x) {
+		uv_trans_x += uv_scale_x;
+		uv_scale_x = -uv_scale_x;
+	}
+	if (m_is_flip_y) {
+		uv_trans_y += uv_scale_y;
+		uv_scale_y = -uv_scale_y;
+	}
+
+	m_material->SetUVScale({ uv_scale_x, uv_scale_y, 1.0f });
+	m_material->SetUVTranslation({ uv_trans_x, uv_trans_y, 0.0f });
+
 	//マテリアルを更新
 	m_material->Update();
 
@@ -105,8 +113,9 @@ void Sprite::AdjustTextureSize(const std::string& filename) {
 	const DirectX::TexMetadata& metadata = TextureManager::GetInstance()->GetMetadata("Resource/" + filename);
 
 	//切り出すサイズをテクスチャデータに合わせる
-	m_texture_size.x = static_cast<float>(metadata.width);
-	m_texture_size.y = static_cast<float>(metadata.height);
+	m_texture_base_size.x = static_cast<float>(metadata.width);
+	m_texture_base_size.y = static_cast<float>(metadata.height);
 	//画像サイズをテクスチャに合わせる
-	m_size = m_texture_size;
+	m_size = m_texture_base_size;
+	m_texture_size = m_texture_base_size;
 }

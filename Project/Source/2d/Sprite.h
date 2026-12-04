@@ -115,5 +115,6 @@ private:
 
 	//範囲切り取り
 	Vector2 m_texture_left_top{};
-	Vector2 m_texture_size = {64.0f, 64.0f};
+	Vector2 m_texture_size = {1.0f, 1.0f};
+	Vector2 m_texture_base_size{};
 };

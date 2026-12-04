@@ -90,7 +90,10 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	auto sprite = Sprite::Create("uvChecker.png");
 	Vector2 position = { 0.0f, 0.0f };
 	float rotation = 0.0f;
+	Vector2 size = { 512.0f, 512.0f };
 	Vector2 anchor_point = { 0.5f, 0.5f };
+	Vector2 texture_left_top = { 0.0f, 0.0f };
+	Vector2 texture_size = { 512.0f, 512.0f };
 
 	//モデル
 	auto model = Model::CreatePlane("uvChecker.png");
@@ -180,7 +183,10 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		if (ImGui::CollapsingHeader("Sprite")) {
 			ImGui::DragFloat2("position###SpritePosition", &position.x, 1.0f);
 			ImGui::DragFloat("rotation###SpriteRotation", &rotation, 0.01f);
-			ImGui::DragFloat2("anchor point###SpriteAnchorPoint", &anchor_point.x, 0.1f);
+			ImGui::DragFloat2("size", &size.x, 1.0f);
+			ImGui::DragFloat2("anchor point", &anchor_point.x, 0.1f, 0.0f, 1.0f);
+			ImGui::DragFloat2("texture left top", &texture_left_top.x, 0.1f);
+			ImGui::DragFloat2("texture size", &texture_size.x, 0.1f);
 		}
 
 		ImGui::End();
@@ -229,7 +235,10 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		//スプライト適用
 		sprite->SetPosition(position);
 		sprite->SetRotation(rotation);
+		sprite->SetSize(size);
 		sprite->SetAnchorPoint(anchor_point);
+		sprite->SetTextureLeftTop(texture_left_top);
+		sprite->SetTextureSize(texture_size);
 
 		//=====================
 		// ↑更新処理ここまで↑

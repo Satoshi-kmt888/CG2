@@ -28,17 +28,13 @@ PixelShaderOutput main(VertexShaderOutput input)
 {
     float4 transformedUV = mul(float32_t4(input.texCoord, 0.0f, 1.0f), gMaterial.uvTransform);
     float32_t4 textureColor = gTexture.Sample(gSampler, transformedUV.xy);
-    PixelShaderOutput output;
     
     if (textureColor.a <= 0.0f)
     {
         discard;
     }
     
-    if (output.color.a == 0.0f)
-    {
-        discard;
-    }
+    PixelShaderOutput output;
     
     switch (gMaterial.lightType)
     {
@@ -62,6 +58,11 @@ PixelShaderOutput main(VertexShaderOutput input)
                 output.color.a = gMaterial.color.a * textureColor.a;
                 break;
             }
+    }
+    
+    if (output.color.a == 0.0f)
+    {
+        discard;
     }
     
     return output;
