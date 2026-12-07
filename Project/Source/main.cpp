@@ -21,7 +21,6 @@
 
 #include "Pipeline/PipelineParticle.h"
 
-#include <array>
 #include <imgui.h>
 #include <list>
 #include <memory>
@@ -32,10 +31,6 @@ struct AccelerationField {
 	Vector3 acceleration;
 	AABB area;
 };
-
-Particle MakeParticle(std::mt19937& random_engine, const Vector3& position);
-
-std::list<Particle> Emit(const Emitter& emitter, std::mt19937& random_engine);
 
 //Windowsアプリでのエントリーポイント(main関数)
 int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
@@ -175,7 +170,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			ImGui::Checkbox("enable wind field", &is_enable_field);
 
 			if (ImGui::Button("Emit Particle")) {
-				particles.splice(particles.end(), Emit(emitter, random_engine));
+				particles.splice(particles.end(), particle_system->Emit(emitter));
 			}
 		}
 
@@ -214,7 +209,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 		emitter.frequency_time += k_delta_time;
 		if (emitter.frequency <= emitter.frequency_time) {
-			particles.splice(particles.end(), Emit(emitter, random_engine));
+			particles.splice(particles.end(), particle_system->Emit(emitter));
 			emitter.frequency_time -= emitter.frequency;
 		}
 
@@ -257,7 +252,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		command_list->SetGraphicsRootConstantBufferView(3, light->GetGPUVirtualAddress());
 
 		//モデルを描画
-		model->Draw(model_world_transform, camera.GetViewProjMatrix());
+		model->Draw(model_world_transform, camera);
 
 		//=====================================================
 		// パーティクル
@@ -292,34 +287,4 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	StarEngine::Finalize();
 
 	return 0;
-}
-
-Particle MakeParticle(std::mt19937& random_engine, const Vector3& position) {
-	std::uniform_real_distribution<float> distribution(-1.0f, 1.0f);
-	std::uniform_real_distribution<float> dist_scale(1.0f, 3.0f);
-	Vector3 random_position = { distribution(random_engine), distribution(random_engine) , distribution(random_engine) };
-	Particle particle;
-	particle.transform.scale.x = dist_scale(random_engine);
-	particle.transform.scale = { particle.transform.scale.x, particle.transform.scale.x , 1.0f };
-	particle.transform.rotation = { 0.0f, 0.0f, 0.0f };
-	particle.transform.translation = position + random_position;
-	particle.velocity = { distribution(random_engine) , distribution(random_engine) ,distribution(random_engine) };
-
-	std::uniform_real_distribution<float> dist_color(0.0f, 1.0f);    //色
-	std::uniform_real_distribution<float> dist_time(1.0f, 3.0f);     //生存時間
-
-	particle.color = { dist_color(random_engine), dist_color(random_engine), dist_color(random_engine), 1.0f };
-	particle.life_time = dist_time(random_engine);
-
-	particle.current_time = 0.0f;
-	return particle;
-}
-
-std::list<Particle> Emit(const Emitter& emitter, std::mt19937& random_engine) {
-	std::list<Particle> particles;
-	for (uint32_t count = 0; count < emitter.count; ++count) {
-		particles.push_back(MakeParticle(random_engine, emitter.world_transform.translation));
-	}
-
-	return particles;
 }

@@ -1,9 +1,11 @@
 #include "ParticleSystem.h"
 
+#include "3d/Emitter.h"
 #include "Camera.h"
 #include "Debugger/Logger.h"
 #include "Graphics/D3D12Utility.h"
 #include "Graphics/GraphicsSystem.h"
+#include "Math/Random.h"
 
 #include <algorithm>
 
@@ -123,6 +125,31 @@ void ParticleSystem::Draw(const Camera* camera) {
 	//コマンド実行
 	m_material->SetGraphicsCommand(command_list, 0, 1);
 	m_mesh->Draw(command_list, num_instance);
+}
+
+Particle ParticleSystem::MakeParticle(const Vector3& position) {
+	Vector3 random_position = { Random::Range(-1.0f, 1.0f), Random::Range(-1.0f, 1.0f) , Random::Range(-1.0f, 1.0f) };
+	Particle particle;
+	particle.transform.scale.x = Random::Range(1.0f, 3.0f);
+	particle.transform.scale = { particle.transform.scale.x, particle.transform.scale.x , 1.0f };
+	particle.transform.rotation = { 0.0f, 0.0f, 0.0f };
+	particle.transform.translation = position + random_position;
+	particle.velocity = { Random::Range(-1.0f, 1.0f), Random::Range(-1.0f, 1.0f) , Random::Range(-1.0f, 1.0f) };
+
+	particle.color = { Random::Range(0.0f, 1.0f), Random::Range(0.0f, 1.0f), Random::Range(0.0f, 1.0f), 1.0f };
+	particle.life_time = Random::Range(1.0f, 3.0f);
+
+	particle.current_time = 0.0f;
+	return particle;
+}
+
+std::list<Particle> ParticleSystem::Emit(const Emitter& emitter) {
+	std::list<Particle> particles;
+	for (uint32_t count = 0; count < emitter.count; ++count) {
+		particles.push_back(MakeParticle(emitter.world_transform.translation));
+	}
+
+	return particles;
 }
 
 void ParticleSystem::CreateBuffer(ID3D12Device* device) {

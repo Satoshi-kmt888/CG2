@@ -195,6 +195,9 @@
     <ClCompile Include="Source\3d\ModelCommon.cpp">
       <Filter>Source\3d</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Math\Random.cpp">
+      <Filter>Source\Math</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Source\Audio\Audio.h">
@@ -370,6 +373,9 @@
     </ClInclude>
     <ClInclude Include="Source\3d\ModelCommon.h">
       <Filter>Source\3d</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Math\Random.h">
+      <Filter>Source\Math</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

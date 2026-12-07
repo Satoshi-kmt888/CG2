@@ -10,6 +10,8 @@
 #include <string>
 #include <wrl/client.h>
 
+class Camera;
+
 /// <summary>
 /// 3Dオブジェクトのインスタンスを管理するクラス
 /// </summary>
@@ -48,7 +50,7 @@ public:
 	/// </summary>
 	/// <param name="transform"></param>
 	/// <param name="viewProjectionMatrix"></param>
-	void Draw(const WorldTransform& transform, const Matrix4x4& view_projection_matrix);
+	void Draw(const WorldTransform& transform, const Camera& camera);
 
 	static void ClearCache();
 

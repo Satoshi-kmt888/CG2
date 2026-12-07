@@ -10,6 +10,7 @@
 #include <list>
 #include <memory>
 
+struct Emitter;
 class Camera;
 
 /// <summary>
@@ -33,6 +34,10 @@ public:
 	void Initialize();
 	void Update();
 	void Draw(const Camera* camera);
+
+	Particle MakeParticle(const Vector3& position);
+
+	std::list<Particle> Emit(const Emitter& emitter);
 
 	ID3D12Resource* GetResource() const { return m_transformation_buffer.Get(); }
 

@@ -1,5 +1,6 @@
 #include "Model.h"
 
+#include "3d/Camera.h"
 #include "Debugger/Logger.h"
 #include "Graphics/D3D12Utility.h"
 #include "Graphics/GraphicsSystem.h"
@@ -144,7 +145,7 @@ std::unique_ptr<Model> Model::CreateFromOBJ(const std::string& filename) {
 	return model;
 }
 
-void Model::Draw(const WorldTransform& transform, const Matrix4x4& view_projection_matrix) {
+void Model::Draw(const WorldTransform& transform, const Camera& camera) {
 	auto commandList = GraphicsSystem::GetInstance()->GetCommandList();
 
 	if (!m_transformation_buffer) {
@@ -154,7 +155,7 @@ void Model::Draw(const WorldTransform& transform, const Matrix4x4& view_projecti
 
 	//ワールド変換データを更新
 	m_transformation_data->world = Matrix4x4::MakeAffine(transform.scale, transform.rotation, transform.translation);
-	m_transformation_data->wvp = m_transformation_data->world * view_projection_matrix;
+	m_transformation_data->wvp = m_transformation_data->world * camera.GetViewProjMatrix();
 
 	//マテリアルを更新
 	m_material->Update();
