@@ -7,6 +7,7 @@
 #include "3d/DirectionalLight.h"
 #include "3d/Emitter.h"
 #include "3d/Model.h"
+#include "3d/ModelCommon.h"
 #include "3d/Particle.h"
 #include "3d/ParticleSystem.h"
 #include "Debugger/D3D12ResourceLeakChecker.h"
@@ -18,8 +19,6 @@
 #include "Math/WorldTransform.h"
 #include "Physics/Collision.h"
 
-#include "Pipeline/PipelineObject2D.h"
-#include "Pipeline/PipelineObject3D.h"
 #include "Pipeline/PipelineParticle.h"
 
 #include <array>
@@ -62,9 +61,9 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		return false;
 	}
 
-	//Object3Dパイプライン
-	PipelineObject3D pipeline_object3d{};
-	if (!pipeline_object3d.Initialize(device)) {
+	//モデル描画前処理用
+	auto model_common = ModelCommon::GetInstance();
+	if (!model_common->Initialize(device)) {
 		return false;
 	}
 
@@ -254,7 +253,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		// モデル
 		//=====================================================
 
-		pipeline_object3d.Bind(command_list);
+		model_common->SetPipelineState(command_list);
 		command_list->SetGraphicsRootConstantBufferView(3, light->GetGPUVirtualAddress());
 
 		//モデルを描画
@@ -286,6 +285,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		StarEngine::EndFrame();
 	}
 
+	model_common->Finalize();
 	sprite_common->Finalize();
 	//エンジンの終了
 	StarEngine::Finalize();
