@@ -50,6 +50,8 @@ public:
 	/// <param name="viewProjectionMatrix"></param>
 	void Draw(const WorldTransform& transform, const Matrix4x4& view_projection_matrix);
 
+	static void ClearCache();
+
 	//=========================================================
 	// accessor
 	//=========================================================
@@ -88,6 +90,6 @@ private:
 	TransformationMatrix* m_transformation_data = nullptr;
 
 	//パーツへの参照・所有
-	std::unique_ptr<Mesh> m_mesh = nullptr;
+	std::shared_ptr<Mesh> m_mesh = nullptr;
 	std::unique_ptr<Material> m_material = nullptr;
 };

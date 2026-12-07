@@ -95,7 +95,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	Vector2 texture_size = { 512.0f, 512.0f };
 
 	//モデル
-	auto model = Model::CreatePlane("uvChecker.png");
+	auto model = Model::CreateFromOBJ("axis.obj");
 	WorldTransform model_world_transform = {
 		{ 1.0f, 1.0f, 1.0f },
 		{ 0.0f, 0.0f, 0.0f },
@@ -285,6 +285,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		StarEngine::EndFrame();
 	}
 
+	Model::ClearCache();
 	model_common->Finalize();
 	sprite_common->Finalize();
 	//エンジンの終了

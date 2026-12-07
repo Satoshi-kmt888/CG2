@@ -19,6 +19,10 @@
 #include <vector>
 #include <Windows.h>
 
+namespace {
+	std::unordered_map<std::string, std::shared_ptr<Mesh>> s_mesh_cache;
+}
+
 Model::~Model() {
 	if (m_transformation_buffer && m_transformation_data) {
 		m_transformation_buffer->Unmap(0, nullptr);
@@ -121,13 +125,19 @@ std::unique_ptr<Model> Model::CreateFromOBJ(const std::string& filename) {
 
 	auto model = std::make_unique<Model>();
 	model->m_material = std::make_unique<Material>();
-	model->m_mesh = std::make_unique<Mesh>();
 
-	model->LoadOBJ(filename);
+	auto it = s_mesh_cache.find(filename);
+	if (it != s_mesh_cache.end()) {
+		model->m_mesh = it->second;
+	} else {
+		model->m_mesh = std::make_shared<Mesh>();
+		model->LoadOBJ(filename);
+		s_mesh_cache[filename] = model->m_mesh;
+	}
 
 	if (!model->m_material->Initialize(device)) {
 		return nullptr;
-	};
+	}
 
 	model->CreateBuffer(device);
 
@@ -154,6 +164,10 @@ void Model::Draw(const WorldTransform& transform, const Matrix4x4& view_projecti
 	//コマンド実行
 	m_material->SetGraphicsCommand(commandList, 0, 2);
 	m_mesh->Draw(commandList);
+}
+
+void Model::ClearCache() {
+	s_mesh_cache.clear();
 }
 
 void Model::CreateBuffer(ID3D12Device* device) {

@@ -365,12 +365,17 @@ FodyWeavers.xsd
 # imgui
 imgui.ini
 
-Build/
-Output/
+# Generated
+Generated/
 
 # Dump
 *.dmp
 Dumps/
 
+# Log
 *.log
-*.Log
+Log/
+
+# obj
+!Project/Resource/*.obj
+!Project/Resource/**/*.obj
