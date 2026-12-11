@@ -2,6 +2,8 @@
 
 #include <array>
 #include <cstdint>
+#include <string>
+#include <vector>
 #include <Windows.h>
 #include <wrl/client.h>
 #include <xaudio2.h>
@@ -17,8 +19,8 @@ public:
 	};
 
 	struct RiffHeader {
-		ChunkHeader chunk; //RIFF
-		std::array<char, 4> type;       //WAVE
+		ChunkHeader chunk;        //RIFF
+		std::array<char, 4> type; //WAVE
 	};
 
 	struct FormatChunk {
@@ -28,8 +30,7 @@ public:
 
 	struct SoundData {
 		WAVEFORMATEX wfex; //波形フォーマット
-		BYTE* p_buffer; //バッファの先頭アドレス
-		unsigned int buffer_size; //バッファのサイズ
+		std::vector<BYTE> buffers; //バッファ
 	};
 
 	//=========================================================
@@ -45,13 +46,11 @@ public:
 
 	bool Initialize();
 
-	SoundData SoundLoadWave(const char* filename);
+	SoundData SoundLoadFile(const std::string& file_path);
 
 	void SoundUnload(SoundData* soundData);
 
 	void SoundPlayWave(const SoundData& soundData);
-
-	void SoundLoadFile(const std::string& filename);
 
 	void Finalize();
 

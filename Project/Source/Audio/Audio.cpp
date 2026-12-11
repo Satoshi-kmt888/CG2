@@ -4,13 +4,14 @@
 #include "Debugger/Logger.h"
 
 #include <cassert>
-#include <fstream>
 #include <mfapi.h>
+#include <mfidl.h>
 #include <mfreadwrite.h>
 
-#pragma comment(lib,"xaudio2.lib")
-#pragma comment(lib,"mfplat.lib")
-#pragma comment(lib,"Mfreadwrite.lib")
+#pragma comment(lib, "xaudio2.lib")
+#pragma comment(lib, "mfplat.lib")
+#pragma comment(lib, "mfuuid.lib")
+#pragma comment(lib, "Mfreadwrite.lib")
 
 Audio* Audio::GetInstance() {
 	static Audio instance;
@@ -39,80 +40,76 @@ bool Audio::Initialize() {
 	return true;
 }
 
-Audio::SoundData Audio::SoundLoadWave(const char* filename) {
-	//--- ファイルオープン ---
+Audio::SoundData Audio::SoundLoadFile(const std::string& file_path) {
+	std::wstring file_path_w = StringUtility::ConvertString(file_path);
 
-	//ファイル入力ストリームのインスタンス
-	std::ifstream file;
-	//.wavファイルをバイナリモードで開く
-	file.open(filename, std::ios_base::binary);
-	//ファイルオープン失敗を検出する
-	assert(file.is_open());
-
-	//--- .wavデータ読み込み ---
-
-	//RIFFヘッダーの読み込み
-	RiffHeader riff{};
-	file.read((char*)&riff, sizeof(riff));
-	//ファイルがRIFFかチェック
-	if (strncmp(riff.chunk.id.data(), "RIFF", 4) != 0) {
-		assert(0);
-	}
-	//タイプがWAVEかチェック
-	if (strncmp(riff.type.data(), "WAVE", 4) != 0) {
-		assert(0);
+	Microsoft::WRL::ComPtr<IMFSourceReader> reader;
+	if (FAILED(MFCreateSourceReaderFromURL(file_path_w.c_str(), nullptr, &reader))) {
+		LOG_ERROR("SourceReaderの作成に失敗しました。");
 	}
 
-	//Formatチャンクの読み込み
-	FormatChunk format = {};
-	//チャンクヘッダーの確認
-	file.read((char*)&format, sizeof(ChunkHeader));
-	if (strncmp(format.chunk.id.data(), "fmt ", 4) != 0) {
-		assert(0);
-	}
-	//チャンク本体の読み込み
-	assert(format.chunk.size <= sizeof(format.fmt));
-	file.read((char*)&format.fmt, format.chunk.size);
-
-	//Dataチャンクの読み込み
-	ChunkHeader data{};
-	file.read((char*)&data, sizeof(data));
-	//JUNKチャンクを検出した場合
-	if (strncmp(data.id.data(), "JUNK", 4) == 0) {
-		//読み取り位置をJUNKチャンクの終わりまで進める
-		file.seekg(data.size, std::ios_base::cur);
-		//再読み込み
-		file.read((char*)&data, sizeof(data));
+	//PCM形式にフォーマット指定する
+	Microsoft::WRL::ComPtr<IMFMediaType> pcm_type;
+	MFCreateMediaType(&pcm_type);
+	pcm_type->SetGUID(MF_MT_MAJOR_TYPE, MFMediaType_Audio);
+	pcm_type->SetGUID(MF_MT_SUBTYPE, MFAudioFormat_PCM);
+	if (FAILED(reader->SetCurrentMediaType((DWORD)MF_SOURCE_READER_FIRST_AUDIO_STREAM, nullptr, pcm_type.Get()))) {
+		LOG_ERROR("音声メディアのセットに失敗しました。");
 	}
 
-	if (strncmp(data.id.data(), "data", 4) != 0) {
-		assert(0);
+	//実際にセットされたメディアタイプを取得する
+	Microsoft::WRL::ComPtr<IMFMediaType> out_type;
+	reader->GetCurrentMediaType((DWORD)MF_SOURCE_READER_FIRST_AUDIO_STREAM, &out_type);
+
+	//Waveフォーマットを取得する
+	WAVEFORMATEX* wave_format = nullptr;
+	MFCreateWaveFormatExFromMFMediaType(out_type.Get(), &wave_format, nullptr);
+
+	//コンテナに格納する音声データ
+	SoundData sound_data{};
+	sound_data.wfex = *wave_format;
+
+	//生成したWaveフォーマットを解放
+	CoTaskMemFree(wave_format);
+
+	//PCMデータのバッファを構築
+	while (true) {
+		Microsoft::WRL::ComPtr<IMFSample> sample;
+		DWORD stream_index = 0;
+		DWORD flags = 0;
+		LONGLONG time_stamp = 0;
+
+		//サンプルを読み込み
+		if (FAILED(reader->ReadSample(MF_SOURCE_READER_FIRST_AUDIO_STREAM, 0, &stream_index, &flags, &time_stamp, &sample))) {
+			LOG_ERROR("サンプルの読み込みに失敗しました。");
+			break;
+		}
+		//ストリームの末尾に達したら抜ける
+		if (flags & MF_SOURCE_READERF_ENDOFSTREAM) {
+			break;
+		}
+
+		if (sample) {
+			Microsoft::WRL::ComPtr<IMFMediaBuffer> buffer;
+			//サンプルに含まれるサウンドデータのバッファを一つなぎにして取得
+			sample->ConvertToContiguousBuffer(&buffer);
+
+			BYTE* data = nullptr;
+			DWORD max_length = 0;
+			DWORD current_length = 0;
+			//バッファ読み取り用にロック
+			buffer->Lock(&data, &max_length, &current_length);
+			//バッファの末尾にデータを追加
+			sound_data.buffers.insert(sound_data.buffers.end(), data, data + current_length);
+			buffer->Unlock();
+		}
 	}
-	//Dataチャンクのデータ部(波形データ)の読み込み
-	auto* pBuffer = new char[data.size];
-	file.read(pBuffer, data.size);
-
-	//waveファイルを閉じる
-	file.close();
-
-	//--- 読み込んだ音声データを返す ---
-
-	//returnするための音声データ
-	SoundData sound_data = {};
-
-	sound_data.wfex = format.fmt;
-	sound_data.p_buffer = reinterpret_cast<BYTE*>(pBuffer);
-	sound_data.buffer_size = data.size;
 
 	return sound_data;
 }
 
 void Audio::SoundUnload(SoundData* sound_data) {
-	//バッファのメモリを解放
-	delete[] sound_data->p_buffer;
-
-	sound_data->p_buffer = nullptr;
-	sound_data->buffer_size = 0;
+	sound_data->buffers.clear();
 	sound_data->wfex = {};
 }
 
@@ -124,22 +121,13 @@ void Audio::SoundPlayWave(const SoundData& sound_data) {
 
 	//再生する波形データの設定
 	XAUDIO2_BUFFER buf{};
-	buf.pAudioData = sound_data.p_buffer;
-	buf.AudioBytes = sound_data.buffer_size;
+	buf.pAudioData = sound_data.buffers.data();
+	buf.AudioBytes = static_cast<UINT32>(sound_data.buffers.size());
 	buf.Flags = XAUDIO2_END_OF_STREAM;
 
 	//波形データの再生
 	result = pSourceVoice->SubmitSourceBuffer(&buf);
 	result = pSourceVoice->Start();
-}
-
-void Audio::SoundLoadFile(const std::string& filename) {
-	std::wstring file_path_w = StringUtility::ConvertString(filename);
-
-	Microsoft::WRL::ComPtr<IMFSourceReader> p_reader;
-	if (SUCCEEDED(MFCreateSourceReaderFromURL(file_path_w.c_str(), nullptr, &p_reader))) {
-		LOG_INFO("SourceReaderの作成に失敗しました。");
-	}
 }
 
 void Audio::Finalize() {
