@@ -1,20 +1,42 @@
 #include "Audio/Audio.h"
 
+#include "App/StringUtility.h"
+#include "Debugger/Logger.h"
+
 #include <cassert>
 #include <fstream>
+#include <mfapi.h>
+#include <mfreadwrite.h>
 
 #pragma comment(lib,"xaudio2.lib")
+#pragma comment(lib,"mfplat.lib")
+#pragma comment(lib,"Mfreadwrite.lib")
 
 Audio* Audio::GetInstance() {
 	static Audio instance;
 	return &instance;
 }
 
-void Audio::Initialize() {
+bool Audio::Initialize() {
 	//XAudio2エンジンのインスタンスを生成
-	HRESULT result = XAudio2Create(&xAudio2_, 0, XAUDIO2_DEFAULT_PROCESSOR);
+	if (FAILED(XAudio2Create(&m_x_audio2, 0, XAUDIO2_DEFAULT_PROCESSOR))) {
+		LOG_ERROR("XAuaioのインスタンス生成に失敗しました。");
+		return false;
+	}
+
 	//マスターボイスを生成
-	result = xAudio2_->CreateMasteringVoice(&masterVoice_);
+	if (FAILED(m_x_audio2->CreateMasteringVoice(&m_master_voice))) {
+		LOG_ERROR("マスターボイスの生成に失敗しました。");
+		return false;
+	}
+
+	//Windows Media Foundationを初期化
+	if (FAILED(MFStartup(MF_VERSION, MFSTARTUP_NOSOCKET))) {
+		LOG_ERROR("Windows Media Foundationの初期化に失敗");
+		return false;
+	}
+
+	return true;
 }
 
 Audio::SoundData Audio::SoundLoadWave(const char* filename) {
@@ -33,11 +55,11 @@ Audio::SoundData Audio::SoundLoadWave(const char* filename) {
 	RiffHeader riff{};
 	file.read((char*)&riff, sizeof(riff));
 	//ファイルがRIFFかチェック
-	if (strncmp(riff.chunk.id, "RIFF", 4) != 0) {
+	if (strncmp(riff.chunk.id.data(), "RIFF", 4) != 0) {
 		assert(0);
 	}
 	//タイプがWAVEかチェック
-	if (strncmp(riff.type, "WAVE", 4) != 0) {
+	if (strncmp(riff.type.data(), "WAVE", 4) != 0) {
 		assert(0);
 	}
 
@@ -45,7 +67,7 @@ Audio::SoundData Audio::SoundLoadWave(const char* filename) {
 	FormatChunk format = {};
 	//チャンクヘッダーの確認
 	file.read((char*)&format, sizeof(ChunkHeader));
-	if (strncmp(format.chunk.id, "fmt ", 4) != 0) {
+	if (strncmp(format.chunk.id.data(), "fmt ", 4) != 0) {
 		assert(0);
 	}
 	//チャンク本体の読み込み
@@ -56,18 +78,18 @@ Audio::SoundData Audio::SoundLoadWave(const char* filename) {
 	ChunkHeader data{};
 	file.read((char*)&data, sizeof(data));
 	//JUNKチャンクを検出した場合
-	if (strncmp(data.id, "JUNK", 4) == 0) {
+	if (strncmp(data.id.data(), "JUNK", 4) == 0) {
 		//読み取り位置をJUNKチャンクの終わりまで進める
 		file.seekg(data.size, std::ios_base::cur);
 		//再読み込み
 		file.read((char*)&data, sizeof(data));
 	}
 
-	if (strncmp(data.id, "data", 4) != 0) {
+	if (strncmp(data.id.data(), "data", 4) != 0) {
 		assert(0);
 	}
 	//Dataチャンクのデータ部(波形データ)の読み込み
-	char* pBuffer = new char[data.size];
+	auto* pBuffer = new char[data.size];
 	file.read(pBuffer, data.size);
 
 	//waveファイルを閉じる
@@ -76,34 +98,34 @@ Audio::SoundData Audio::SoundLoadWave(const char* filename) {
 	//--- 読み込んだ音声データを返す ---
 
 	//returnするための音声データ
-	SoundData soundData = {};
+	SoundData sound_data = {};
 
-	soundData.wfex = format.fmt;
-	soundData.pBuffer = reinterpret_cast<BYTE*>(pBuffer);
-	soundData.bufferSize = data.size;
+	sound_data.wfex = format.fmt;
+	sound_data.p_buffer = reinterpret_cast<BYTE*>(pBuffer);
+	sound_data.buffer_size = data.size;
 
-	return soundData;
+	return sound_data;
 }
 
-void Audio::SoundUnload(SoundData* soundData) {
+void Audio::SoundUnload(SoundData* sound_data) {
 	//バッファのメモリを解放
-	delete[] soundData->pBuffer;
+	delete[] sound_data->p_buffer;
 
-	soundData->pBuffer = 0;
-	soundData->bufferSize = 0;
-	soundData->wfex = {};
+	sound_data->p_buffer = nullptr;
+	sound_data->buffer_size = 0;
+	sound_data->wfex = {};
 }
 
-void Audio::SoundPlayWave(const SoundData& soundData) {
+void Audio::SoundPlayWave(const SoundData& sound_data) {
 	//波形フォーマットをもとにSoundVoiceの生成
 	IXAudio2SourceVoice* pSourceVoice = nullptr;
-	HRESULT result = xAudio2_->CreateSourceVoice(&pSourceVoice, &soundData.wfex);
+	HRESULT result = m_x_audio2->CreateSourceVoice(&pSourceVoice, &sound_data.wfex);
 	assert(SUCCEEDED(result));
 
 	//再生する波形データの設定
 	XAUDIO2_BUFFER buf{};
-	buf.pAudioData = soundData.pBuffer;
-	buf.AudioBytes = soundData.bufferSize;
+	buf.pAudioData = sound_data.p_buffer;
+	buf.AudioBytes = sound_data.buffer_size;
 	buf.Flags = XAUDIO2_END_OF_STREAM;
 
 	//波形データの再生
@@ -111,11 +133,24 @@ void Audio::SoundPlayWave(const SoundData& soundData) {
 	result = pSourceVoice->Start();
 }
 
+void Audio::SoundLoadFile(const std::string& filename) {
+	std::wstring file_path_w = StringUtility::ConvertString(filename);
+
+	Microsoft::WRL::ComPtr<IMFSourceReader> p_reader;
+	if (SUCCEEDED(MFCreateSourceReaderFromURL(file_path_w.c_str(), nullptr, &p_reader))) {
+		LOG_INFO("SourceReaderの作成に失敗しました。");
+	}
+}
+
 void Audio::Finalize() {
-	if (masterVoice_) {
-		masterVoice_->DestroyVoice();
-		masterVoice_ = nullptr;
+	if (m_master_voice) {
+		m_master_voice->DestroyVoice();
+		m_master_voice = nullptr;
 	}
 
-	xAudio2_.Reset();
+	if (SUCCEEDED(MFShutdown())) {
+		LOG_INFO("Windows Media Founationを終了");
+	}
+
+	m_x_audio2.Reset();
 }
