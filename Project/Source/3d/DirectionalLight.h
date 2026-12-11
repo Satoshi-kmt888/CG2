@@ -11,8 +11,6 @@
 /// </summary>
 class DirectionalLight {
 public:
-	//--- 内部データ構造体 ---
-
 	/// <summary>
 	/// GPU側の定数バッファへ転送するためのライトデータ
 	/// </summary>
@@ -22,12 +20,12 @@ public:
 		float intensity;   //<! 輝度
 	};
 
-	//--- インスタンス管理 ---
+	//=========================================================
+	// public methods
+	//=========================================================
 
-	DirectionalLight() = default;
+	DirectionalLight();
 	~DirectionalLight();
-
-	//--- 公開関数 ---
 
 	/// <summary>
 	/// 初期化
@@ -43,20 +41,24 @@ public:
 		return constantBufferResource_->GetGPUVirtualAddress();
 	}
 
-	//--- ゲッター ---
+	//=========================================================
+	// accessor
+	//=========================================================
 
 	const Vector3& GetDirection() const { return direction_; }
 	const Vector4& GetColor() const { return color_; }
 	float GetIntensity() const { return intensity_; }
 
-	//--- セッター ---
+	//---------------------------------------------------------
 
 	void SetDirection(const Vector3& direction) { direction_ = direction; }
 	void SetColor(const Vector4& color) { color_ = color; }
 	void SetIntensity(const float intensity) { intensity_ = intensity; }
 
 private:
-	//--- メンバ変数 ---
+	//=========================================================
+	// private variables
+	//=========================================================
 
 	//CPU側の設定値
 	Vector3 direction_ = { 0.0f, -1.0f, 0.0f };

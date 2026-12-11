@@ -156,6 +156,8 @@ xcopy "$(SolutionDir)Resource" "$(OutDir)Resource" /I /E /Y /D</Command>
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="Source\Scene\GameScene.cpp" />
+    <ClCompile Include="Source\Game.cpp" />
     <ClCompile Include="Source\Math\Random.cpp" />
     <ClCompile Include="Source\3d\ModelCommon.cpp" />
     <ClCompile Include="Source\Physics\Collision.cpp" />
@@ -222,8 +224,11 @@ xcopy "$(SolutionDir)Resource" "$(OutDir)Resource" /I /E /Y /D</Command>
     <ClCompile Include="Source\Pipeline\RasterizerState.cpp" />
     <ClCompile Include="Source\Pipeline\RootSignature.cpp" />
     <ClCompile Include="Source\Pipeline\ShaderCompiler.cpp" />
+    <ClCompile Include="Source\Scene\SceneManager.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Source\Scene\GameScene.h" />
+    <ClInclude Include="Source\Game.h" />
     <ClInclude Include="Source\Math\Random.h" />
     <ClInclude Include="Source\3d\ModelCommon.h" />
     <ClInclude Include="Source\Physics\Collision.h" />
@@ -283,6 +288,8 @@ xcopy "$(SolutionDir)Resource" "$(OutDir)Resource" /I /E /Y /D</Command>
     <ClInclude Include="Source\Pipeline\RasterizerState.h" />
     <ClInclude Include="Source\Pipeline\RootSignature.h" />
     <ClInclude Include="Source\Pipeline\ShaderCompiler.h" />
+    <ClInclude Include="Source\Scene\IScene.h" />
+    <ClInclude Include="Source\Scene\SceneManager.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Resource\Shader\Object3D.hlsli" />

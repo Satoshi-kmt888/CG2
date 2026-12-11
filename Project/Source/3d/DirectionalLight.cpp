@@ -3,6 +3,8 @@
 #include "Graphics/D3D12Utility.h"
 #include "Graphics/GraphicsSystem.h"
 
+DirectionalLight::DirectionalLight() = default;
+
 DirectionalLight::~DirectionalLight() {
 	if (constantBufferResource_ && constantBufferData_) {
 		constantBufferResource_->Unmap(0, nullptr);
