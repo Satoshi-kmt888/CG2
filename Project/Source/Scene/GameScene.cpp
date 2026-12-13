@@ -123,9 +123,9 @@ void GameScene::Draw() {
 	// パーティクル
 	//=====================================================
 
-	m_pipeline_particle.Bind(command_list);
+	//m_pipeline_particle.Bind(command_list);
 
-	m_particle_system->Draw(&m_camera);
+	//m_particle_system->Draw(&m_camera);
 
 	//=====================================================
 	// スプライト

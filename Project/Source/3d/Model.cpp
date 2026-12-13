@@ -157,6 +157,7 @@ void Model::Draw(const WorldTransform& transform, const Camera& camera) {
 	//ワールド変換データを更新
 	m_transformation_data->world = Matrix4x4::MakeAffine(transform.scale, transform.rotation, transform.translation);
 	m_transformation_data->wvp = m_transformation_data->world * camera.GetViewProjMatrix();
+	m_transformation_data->world_inverse_transpose = m_transformation_data->world.Inversed().Transpose();
 	const Matrix4x4& camera_world = camera.GetWorldMatrix();
 	m_camera_for_gpu_data->world_position = { camera_world.m[3][0], camera_world.m[3][1], camera_world.m[3][2] };
 
@@ -193,6 +194,7 @@ void Model::CreateBuffer(ID3D12Device* device) {
 	if (m_transformation_data) {
 		m_transformation_data->wvp = Matrix4x4::Identity();
 		m_transformation_data->world = Matrix4x4::Identity();
+		m_transformation_data->world_inverse_transpose = Matrix4x4::Identity();
 	}
 
 

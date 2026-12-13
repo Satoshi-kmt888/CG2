@@ -11,6 +11,7 @@ struct TransformationMatrix
 {
     float32_t4x4 wvp;
     float32_t4x4 world;
+    float32_t4x4 world_inverse_transpose;
 };
 ConstantBuffer<TransformationMatrix> gTransformationMatrix : register(b0);
 
@@ -19,7 +20,7 @@ VertexShaderOutput main(VertexShaderInput input)
     VertexShaderOutput output;
     output.position = mul(input.position, gTransformationMatrix.wvp);
     output.texcoord = input.texcoord;
-    output.normal = normalize(mul(input.normal, (float32_t3x3) gTransformationMatrix.world));
+    output.normal = normalize(mul(input.normal, (float32_t3x3) gTransformationMatrix.world_inverse_transpose));
     output.worldPosition = mul(input.position, gTransformationMatrix.world).xyz;
     return output;
 }
