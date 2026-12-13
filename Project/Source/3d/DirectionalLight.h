@@ -51,7 +51,7 @@ public:
 
 	//---------------------------------------------------------
 
-	void SetDirection(const Vector3& direction) { direction_ = direction; }
+	void SetDirection(const Vector3& direction) { direction_ = direction.Normalized(); }
 	void SetColor(const Vector4& color) { color_ = color; }
 	void SetIntensity(const float intensity) { intensity_ = intensity; }
 

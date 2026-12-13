@@ -23,6 +23,7 @@ bool PipelineObject3D::Initialize(ID3D12Device* device) {
 	m_root_signature->AddCBV(0, D3D12_SHADER_VISIBILITY_VERTEX);                    //行列変換
 	m_root_signature->AddDescriptorTable({ range }, D3D12_SHADER_VISIBILITY_PIXEL); //テクスチャ
 	m_root_signature->AddCBV(1, D3D12_SHADER_VISIBILITY_PIXEL);                     //ライト
+	m_root_signature->AddCBV(2, D3D12_SHADER_VISIBILITY_PIXEL);                     //カメラ
 	m_root_signature->AddStaticSampler(
 		0,
 		D3D12_FILTER_MIN_MAG_MIP_LINEAR,

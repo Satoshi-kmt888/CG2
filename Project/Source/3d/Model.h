@@ -22,6 +22,10 @@ public:
 		Matrix4x4 world;
 	};
 
+	struct CameraForGPU {
+		Vector3 world_position;
+	};
+
 	//=========================================================
 	// public methods
 	//=========================================================
@@ -61,12 +65,14 @@ public:
 	const Vector4& GetColor() const { return m_material->GetColor(); }
 	uint32_t GetLightType() const { return m_material->GetLightType(); }
 	const WorldTransform& GetUVTransform() const { return m_material->GetTransform(); }
+	float GetShininess() const { return m_material->GetShininess(); }
 
 	//---------------------------------------------------------
 
 	void SetColor(const Vector4& color) { m_material->SetColor(color); }
 	void SetLightType(uint32_t lightType) { m_material->SetLightType(lightType); }
 	void SetUVTransform(const WorldTransform& transform) { m_material->SetTransform(transform); }
+	void SetShininess(float shininess) { m_material->SetShininess(shininess); }
 
 private:
 	//=========================================================
@@ -90,6 +96,10 @@ private:
 	//座標変換リソース
 	Microsoft::WRL::ComPtr<ID3D12Resource> m_transformation_buffer = nullptr;
 	TransformationMatrix* m_transformation_data = nullptr;
+
+	//カメラデータ転送用
+	Microsoft::WRL::ComPtr<ID3D12Resource> m_camera_buffer = nullptr;
+	CameraForGPU* m_camera_for_gpu_data = nullptr;
 
 	//パーツへの参照・所有
 	std::shared_ptr<Mesh> m_mesh = nullptr;

@@ -50,7 +50,7 @@ void GameScene::Enter() {
 	m_sprite = Sprite::Create("uvChecker.png");
 
 	//モデル
-	m_model = Model::CreateFromOBJ("axis.obj");
+	m_model = Model::CreateSphere("uvChecker.png");
 
 	//パーティクル
 	m_particle_system = std::make_unique<ParticleSystem>();
@@ -131,11 +131,11 @@ void GameScene::Draw() {
 	// スプライト
 	//=====================================================
 
-	m_sprite_common->SetPipelineState(command_list);
-	command_list->SetGraphicsRootConstantBufferView(3, m_light->GetGPUVirtualAddress());
+	//m_sprite_common->SetPipelineState(command_list);
+	//command_list->SetGraphicsRootConstantBufferView(3, m_light->GetGPUVirtualAddress());
 
-	//スプライトを描画
-	m_sprite->Draw();
+	////スプライトを描画
+	//m_sprite->Draw();
 }
 
 void GameScene::Exit() {
@@ -164,7 +164,17 @@ void GameScene::ControlImGui() {
 
 	/*--- ライト ---*/
 	if (ImGui::CollapsingHeader("DirectionalLight")) {
-		//ライトの色
+		//向き
+		Vector3 direction = m_light->GetDirection().Normalized();
+		ImGui::DragFloat3("direction", &direction.x, 0.01f, -1.0f, 1.0f);
+		m_light->SetDirection(direction);
+
+		//明るさ
+		float intensity = m_light->GetIntensity();
+		ImGui::SliderFloat("intensity", &intensity, 0.0f, 1.0f);
+		m_light->SetIntensity(intensity);
+
+		//色
 		ImGui::ColorEdit4("color###DirectionalLight::color ", &light_color.x);
 		m_light->SetColor(light_color);
 	}
@@ -181,6 +191,16 @@ void GameScene::ControlImGui() {
 		ImGui::DragFloat3("translation###ModelTranslation", &m_model_transform.translation.x, 0.01f);
 		ImGui::DragFloat3("rotation###ModelRotation", &m_model_transform.rotation.x, 0.01f);
 		ImGui::DragFloat3("scale###ModelScale", &m_model_transform.scale.x, 0.01f);
+
+		//ライトタイプ
+		auto light_type = static_cast<int>(m_model->GetLightType());
+		ImGui::SliderInt("light type", &light_type, 0, 2);
+		m_model->SetLightType(static_cast<uint32_t>(light_type));
+
+		//反射の鋭さ
+		float shininess = m_model->GetShininess();
+		ImGui::DragFloat("shininess", &shininess, 0.01f, 0.0f, 256.0f);
+		m_model->SetShininess(shininess);
 	}
 
 	/*--- パーティクル ---*/

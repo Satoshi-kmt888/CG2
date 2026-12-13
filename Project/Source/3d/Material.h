@@ -25,6 +25,7 @@ public:
 		int32_t lightType = 0; //ライティング有効フラグ
 		std::array<float, 3> padding;       //パディング
 		Matrix4x4 uvTransform = Matrix4x4::Identity();  //uv座標変換データ
+		float shininess = 48.0f;
 	};
 
 	//=========================================================
@@ -62,6 +63,7 @@ public:
 	const Vector4& GetColor() const { return m_buffer->color; }
 	int32_t GetLightType() const { return m_buffer->lightType; }
 	const WorldTransform& GetTransform() const { return transform_; }
+	float GetShininess() const { return m_buffer->shininess; }
 
 	//---------------------------------------------------------
 
@@ -70,6 +72,7 @@ public:
 	void SetTransform(const WorldTransform& transform) { transform_ = transform; }
 	void SetUVScale(const Vector3& uv_scale) { transform_.scale = uv_scale; }
 	void SetUVTranslation(const Vector3& uv_translation) { transform_.translation = uv_translation; }
+	void SetShininess(float shininess) { m_buffer->shininess = shininess; }
 
 private:
 	//=========================================================

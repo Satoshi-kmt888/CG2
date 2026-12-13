@@ -139,6 +139,7 @@ std::unique_ptr<Model> Model::CreateFromOBJ(const std::string& filename) {
 	if (!model->m_material->Initialize(device)) {
 		return nullptr;
 	}
+	model->SetLightType(2);
 
 	model->CreateBuffer(device);
 
@@ -156,11 +157,14 @@ void Model::Draw(const WorldTransform& transform, const Camera& camera) {
 	//ワールド変換データを更新
 	m_transformation_data->world = Matrix4x4::MakeAffine(transform.scale, transform.rotation, transform.translation);
 	m_transformation_data->wvp = m_transformation_data->world * camera.GetViewProjMatrix();
+	const Matrix4x4& camera_world = camera.GetWorldMatrix();
+	m_camera_for_gpu_data->world_position = { camera_world.m[3][0], camera_world.m[3][1], camera_world.m[3][2] };
 
 	//マテリアルを更新
 	m_material->Update();
 
 	commandList->SetGraphicsRootConstantBufferView(1, m_transformation_buffer->GetGPUVirtualAddress());
+	commandList->SetGraphicsRootConstantBufferView(4, m_camera_buffer->GetGPUVirtualAddress());
 
 	//コマンド実行
 	m_material->SetGraphicsCommand(commandList, 0, 2);
@@ -190,6 +194,20 @@ void Model::CreateBuffer(ID3D12Device* device) {
 		m_transformation_data->wvp = Matrix4x4::Identity();
 		m_transformation_data->world = Matrix4x4::Identity();
 	}
+
+
+	m_camera_buffer = D3D12Utility::CreateBufferResource(device, sizeof(CameraForGPU));
+	if (!m_camera_buffer) {
+		LOG_ERROR("Model::CreateBuffer カメラ用バッファの生成に失敗しました。");
+		return;
+	}
+
+	void* camera_ptr = nullptr;
+	if (FAILED(m_camera_buffer->Map(0, nullptr, &camera_ptr))) {
+		LOG_ERROR("Model::CreateBuffer カメラ用バッファのマッピングに失敗しました。");
+		return;
+	}
+	m_camera_for_gpu_data = static_cast<CameraForGPU*>(camera_ptr);
 }
 
 void Model::LoadOBJ(const std::string& filename) {

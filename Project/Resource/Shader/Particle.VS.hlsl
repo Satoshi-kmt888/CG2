@@ -11,7 +11,7 @@ StructuredBuffer<ParticleForGPU> gParticle : register(t0);
 struct VertexShaderInput
 {
     float32_t4 position : POSITION0;
-    float32_t2 texCoord : TEXCOORD0;
+    float32_t2 texcoord : TEXCOORD0;
     float32_t3 normal : NORMAL0;
 };
 
@@ -19,7 +19,7 @@ VertexShaderOutput main(VertexShaderInput input, uint32_t instance_id : SV_Insta
 {
     VertexShaderOutput output;
     output.position = mul(input.position, gParticle[instance_id].wvp);
-    output.texCoord = input.texCoord;
+    output.texcoord = input.texcoord;
     output.color = gParticle[instance_id].color;
     return output;
 }
