@@ -71,8 +71,6 @@ private:
 	// private variables
 	//==================================================
 
-	int i = 0;
-
 	//画面のクリアカラー
 	static constexpr std::array<float, 4> k_clear_color = { 0.392f, 0.584f, 0.929f, 1.0f };
 

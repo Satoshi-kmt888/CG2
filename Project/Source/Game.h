@@ -1,9 +1,8 @@
 #pragma once
 
-#include "Debugger/D3D12ResourceLeakChecker.h"
-
 #include <memory>
 
+class D3D12ResourceLeakChecker;
 class SceneManager;
 
 /// <summary>

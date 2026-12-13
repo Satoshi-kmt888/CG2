@@ -32,6 +32,10 @@ void SceneManager::Draw() {
 }
 
 void SceneManager::Finalize() {
+	if (!m_current_scene) {
+		return;
+	}
+
 	m_current_scene->Exit();
 	m_current_scene.reset();
 }

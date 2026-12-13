@@ -1,6 +1,7 @@
 #include "Game.h"
 
 #include "App/StarEngine.h"
+#include "Debugger/D3D12ResourceLeakChecker.h"
 #include "Scene/SceneManager.h"
 
 Game::Game() = default;
@@ -8,6 +9,8 @@ Game::Game() = default;
 Game::~Game() = default;
 
 bool Game::Initialize() {
+	leak_check = std::make_unique<D3D12ResourceLeakChecker>();
+
 	//エンジンの初期化
 	StarEngine::Initialize(k_game_title);
 
