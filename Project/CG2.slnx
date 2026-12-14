@@ -7,11 +7,13 @@
   </Configurations>
   <Folder Name="/External/">
     <Project Path="../External/DirectXTex/DirectXTex_Desktop_2022_Win10.vcxproj" Id="371b9fa9-4c90-4ac6-a123-aced756d6c77" />
+    <Project Path="../External/imgui/imgui.vcxproj" Id="1e89488c-54ae-4f01-97c2-81913bb3e3a7" />
   </Folder>
   <Folder Name="/ソリューション項目/">
     <File Path=".editorconfig" />
   </Folder>
   <Project Path="CG2.vcxproj" Id="74c36868-724d-444f-a387-774b43dcbf85">
     <BuildDependency Project="../External/DirectXTex/DirectXTex_Desktop_2022_Win10.vcxproj" />
+    <BuildDependency Project="../External/imgui/imgui.vcxproj" />
   </Project>
 </Solution>
