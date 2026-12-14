@@ -194,7 +194,7 @@ void GameScene::ControlImGui() {
 		//向き
 		Vector3 direction = m_directional_light->GetDirection().Normalized();
 		ImGui::DragFloat3("direction###DirectionalLight::direction", &direction.x, 0.01f, -1.0f, 1.0f);
-		m_directional_light->SetDirection(direction);
+		m_directional_light->SetDirection(Normalize(direction));
 
 		//明るさ
 		float intensity = m_directional_light->GetIntensity();
@@ -215,7 +215,7 @@ void GameScene::ControlImGui() {
 
 		//明るさ
 		float intensity = m_point_light->GetIntensity();
-		ImGui::SliderFloat("intensity###PointLight::intensity", &intensity, 0.0f, 1.0f);
+		ImGui::SliderFloat("intensity###PointLight::intensity", &intensity, 0.0f, 10.0f);
 		m_point_light->SetIntensity(intensity);
 
 		//最大範囲
@@ -225,7 +225,7 @@ void GameScene::ControlImGui() {
 
 		//減衰率
 		float decay = m_point_light->GetDecay();
-		ImGui::DragFloat("decay###PointLight::decay", &decay, 0.01f, 0.0f, 1.0f);
+		ImGui::DragFloat("decay###PointLight::decay", &decay, 0.01f, 0.1f, 5.0f);
 		m_point_light->SetDecay(decay);
 
 		//色
@@ -242,27 +242,32 @@ void GameScene::ControlImGui() {
 
 		//明るさ
 		float intensity = m_spot_light->GetIntensity();
-		ImGui::SliderFloat("intensity###SpotLight::intensity", &intensity, 0.0f, 1.0f);
+		ImGui::DragFloat("intensity###SpotLight::intensity", &intensity, 0.1f, 0.0f, 10.0f);
 		m_spot_light->SetIntensity(intensity);
 
 		//向き
-		Vector3 direction = m_spot_light->GetDirection().Normalized();
-		ImGui::DragFloat3("direction###SpotLight::direction", &direction.x, 0.1f);
+		Vector3 direction = m_spot_light->GetDirection();
+		ImGui::SliderFloat3("direction###SpotLight::direction", &direction.x, -1.0f, 1.0f);
 		m_spot_light->SetDirection(direction);
 
 		//距離
 		float distance = m_spot_light->GetDistance();
-		ImGui::DragFloat("distance###SpotLight::distance", &distance, 0.01f);
+		ImGui::DragFloat("distance###SpotLight::distance", &distance, 0.01f, 0.1f);
 		m_spot_light->SetDistance(distance);
 
 		//アングル
 		float cos_angle = m_spot_light->GetCosAngle();
-		ImGui::DragFloat("cos angle###SpotLight::cos_angle", &cos_angle, 0.1f);
+		ImGui::SliderFloat("cos angle###SpotLight::cos_angle", &cos_angle, 0.0f, 0.99f);
 		m_spot_light->SetCosAngle(cos_angle);
+
+		//開始フォールオフ
+		float cos_falloff_start = m_spot_light->GetCosFalloffStart();
+		ImGui::SliderFloat("cos falloff start###SpotLight::cos_falloff_start", &cos_falloff_start, 0.0f, 0.99f);
+		m_spot_light->SetCosFalloffStart(cos_falloff_start);
 
 		//減衰率
 		float decay = m_spot_light->GetDecay();
-		ImGui::DragFloat("decay###SpotLight::decay", &decay, 0.01f, 0.0f, 1.0f);
+		ImGui::DragFloat("decay###SpotLight::decay", &decay, 0.01f, 0.1f, 5.0f);
 		m_spot_light->SetDecay(decay);
 
 		//色

@@ -34,4 +34,9 @@ void SpotLight::Update() {
 	m_constant_buffer_data->distance = m_distance;
 	m_constant_buffer_data->decay = m_decay;
 	m_constant_buffer_data->cos_angle = m_cos_angle;
+	m_constant_buffer_data->cos_falloff_start = m_cos_falloff_start;
+
+	if (m_cos_angle == m_cos_falloff_start) {
+		m_cos_falloff_start = m_cos_angle + 0.1f;
+	}
 }

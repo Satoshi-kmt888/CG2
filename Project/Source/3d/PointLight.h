@@ -61,7 +61,7 @@ private:
 	Vector3 m_position = { 0.0f, -1.0f, 0.0f };
 	float m_intensity = 1.0f;
 	float m_radius = 5.0f;
-	float m_decay = 0.0f;
+	float m_decay = 1.0f;
 
 	//GPUリソース
 	Microsoft::WRL::ComPtr<ID3D12Resource> m_constant_buffer_resource = nullptr;

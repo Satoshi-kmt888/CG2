@@ -47,6 +47,7 @@ struct SpotLight
     float32_t distance;
     float32_t decay;
     float32_t cosAngle;
+    float32_t cosFalloffStart;
 };
 ConstantBuffer<SpotLight> gSpotLight : register(b4);
 
@@ -142,9 +143,12 @@ PixelShaderOutput main(VertexShaderOutput input)
         }
         
         //スポットライト
+        //減衰
+        distance = length(gSpotLight.position - input.worldPosition);
+        attenuationFactor = pow(saturate(-distance / gSpotLight.distance + 1.0f), gSpotLight.decay);
         //フォールオフ
         float32_t cosAngle = dot(spotLightDirectionOnSurface, gSpotLight.direction);
-        float32_t falloffFactor = saturate((cosAngle - gSpotLight.cosAngle) / (1.0f - gSpotLight.cosAngle));
+        float32_t falloffFactor = saturate((cosAngle - gSpotLight.cosAngle) / (gSpotLight.cosFalloffStart - gSpotLight.cosAngle));
         //拡散反射
         float32_t3 diffuseSpotLight = gMaterial.color.rgb * textureColor.rgb * gSpotLight.color.rgb * cosSpotLight * gSpotLight.intensity * attenuationFactor * falloffFactor;
         float32_t3 specularSpotLight = { 0.0f, 0.0f, 0.0f };
@@ -154,7 +158,7 @@ PixelShaderOutput main(VertexShaderOutput input)
             NdotH = dot(normalize(input.normal), halfVector);
             specularPow = pow(saturate(NdotH), gMaterial.shininess);
             //鏡面反射
-            specularSpotLight = gSpotLight.color.rgb * gSpotLight.intensity * specularPow * float32_t3(1.0f, 1.0f, 1.0f);
+            specularSpotLight = gSpotLight.color.rgb * gSpotLight.intensity * specularPow * float32_t3(1.0f, 1.0f, 1.0f) * attenuationFactor * falloffFactor;
         }
         
         //最終的なカラー

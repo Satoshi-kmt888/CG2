@@ -20,7 +20,8 @@ public:
 		float distance;
 		float decay;
 		float cos_angle;
-		std::array<float, 2> pad;
+		float cos_falloff_start;
+		float pad;
 	};
 
 	//=========================================================
@@ -49,6 +50,7 @@ public:
 	float GetDistance() const { return m_distance; }
 	float GetDecay() const { return m_decay; }
 	float GetCosAngle() const { return m_cos_angle; }
+	float GetCosFalloffStart() const { return m_cos_falloff_start; }
 
 	//---------------------------------------------------------
 
@@ -59,16 +61,18 @@ public:
 	void SetDistance(float distance) { m_distance = distance; }
 	void SetDecay(float decay) { m_decay = decay; }
 	void SetCosAngle(float cos_angle) { m_cos_angle = cos_angle; }
+	void SetCosFalloffStart(float cos_falloff_start) { m_cos_falloff_start = cos_falloff_start; }
 
 private:
 	//CPU側の設定値
 	Vector4 m_color = { 1.0f, 1.0f, 1.0f, 1.0f };
-	Vector3 m_position = { 0.0f, -1.0f, 0.0f };
+	Vector3 m_position = { 0.0f, 3.0f, 0.0f };
 	float m_intensity = 1.0f;
-	Vector3 m_direction{};
-	float m_distance = 5.0f;
-	float m_decay = 0.0f;
-	float m_cos_angle = 0.0f;
+	Vector3 m_direction = { 0.0f, -1.0f, 0.0f };
+	float m_distance = 10.0f;
+	float m_decay = 1.0f;
+	float m_cos_angle = 0.5f;
+	float m_cos_falloff_start = 0.8f;
 
 	//GPUリソース
 	Microsoft::WRL::ComPtr<ID3D12Resource> m_constant_buffer_resource = nullptr;
