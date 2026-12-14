@@ -2,6 +2,7 @@
 
 #include "3d/DirectionalLight.h"
 #include "3d/PointLight.h"
+#include "3d/SpotLight.h"
 #include "Graphics/GraphicsSystem.h"
 #include "Input/Input.h"
 #include "Physics/Collision.h"
@@ -53,6 +54,9 @@ void GameScene::Enter() {
 	m_point_light = std::make_unique<PointLight>();
 	m_point_light->Initialize();
 	m_point_light->SetPosition(Vector3{ 0.0f, 2.0f, 0.0f });
+	//スポットライト
+	m_spot_light = std::make_unique<SpotLight>();
+	m_spot_light->Initialize();
 
 	//スプライト
 	m_sprite = Sprite::Create("uvChecker.png");
@@ -90,6 +94,9 @@ void GameScene::Update() {
 	}
 	if (m_point_light) {
 		m_point_light->Update();
+	}
+	if (m_spot_light) {
+		m_spot_light->Update();
 	}
 
 	/*--- オブジェクトを更新 ---*/
@@ -132,6 +139,7 @@ void GameScene::Draw() {
 	m_model_common->SetPipelineState(command_list);
 	command_list->SetGraphicsRootConstantBufferView(3, m_directional_light->GetGPUVirtualAddress());
 	command_list->SetGraphicsRootConstantBufferView(5, m_point_light->GetGPUVirtualAddress());
+	command_list->SetGraphicsRootConstantBufferView(6, m_spot_light->GetGPUVirtualAddress());
 
 	//モデルを描画
 	m_model->Draw(m_model_transform, m_camera);
@@ -223,6 +231,43 @@ void GameScene::ControlImGui() {
 		//色
 		ImGui::ColorEdit4("color###PointLight::color ", &m_point_light_color.x);
 		m_point_light->SetColor(m_point_light_color);
+	}
+	
+	/*--- スポットライト ---*/
+	if (ImGui::CollapsingHeader("SpotLight")) {
+		//位置
+		Vector3 position = m_spot_light->GetPosition();
+		ImGui::DragFloat3("position###SpotLight::position", &position.x, 0.01f);
+		m_spot_light->SetPosition(position);
+
+		//明るさ
+		float intensity = m_spot_light->GetIntensity();
+		ImGui::SliderFloat("intensity###SpotLight::intensity", &intensity, 0.0f, 1.0f);
+		m_spot_light->SetIntensity(intensity);
+
+		//向き
+		Vector3 direction = m_spot_light->GetDirection().Normalized();
+		ImGui::DragFloat3("direction###SpotLight::direction", &direction.x, 0.1f);
+		m_spot_light->SetDirection(direction);
+
+		//距離
+		float distance = m_spot_light->GetDistance();
+		ImGui::DragFloat("distance###SpotLight::distance", &distance, 0.01f);
+		m_spot_light->SetDistance(distance);
+
+		//アングル
+		float cos_angle = m_spot_light->GetCosAngle();
+		ImGui::DragFloat("cos angle###SpotLight::cos_angle", &cos_angle, 0.1f);
+		m_spot_light->SetCosAngle(cos_angle);
+
+		//減衰率
+		float decay = m_spot_light->GetDecay();
+		ImGui::DragFloat("decay###SpotLight::decay", &decay, 0.01f, 0.0f, 1.0f);
+		m_spot_light->SetDecay(decay);
+
+		//色
+		ImGui::ColorEdit4("color###SpotLight::color ", &m_spot_light_color.x);
+		m_spot_light->SetColor(m_spot_light_color);
 	}
 
 	ImGui::End();
