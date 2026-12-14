@@ -1,11 +1,13 @@
 #include "GameScene.h"
 
 #include "3d/DirectionalLight.h"
+#include "3d/PointLight.h"
 #include "Graphics/GraphicsSystem.h"
 #include "Input/Input.h"
 #include "Physics/Collision.h"
 
 #include <imgui.h>
+#include <numbers>
 
 namespace {
 	//Δタイム
@@ -41,10 +43,16 @@ void GameScene::Enter() {
 
 	//カメラ
 	m_camera.Initialize(1280.0f, 720.0f);
+	m_camera.SetTranslation(Vector3{ 0.0f, 5.0f, -10.0f });
+	m_camera.SetRotation(Vector3{ 30.0f * (std::numbers::pi_v<float> / 180.0f), 0.0f, 0.0f });
 
-	//ライト
-	m_light = std::make_unique<DirectionalLight>();
-	m_light->Initialize();
+	//平行ライト
+	m_directional_light = std::make_unique<DirectionalLight>();
+	m_directional_light->Initialize();
+	//ポイントライト
+	m_point_light = std::make_unique<PointLight>();
+	m_point_light->Initialize();
+	m_point_light->SetPosition(Vector3{ 0.0f, 2.0f, 0.0f });
 
 	//スプライト
 	m_sprite = Sprite::Create("uvChecker.png");
@@ -66,6 +74,9 @@ void GameScene::Enter() {
 	m_field.acceleration = { 15.0f, 0.0f, 0.0f };
 	m_field.area.min = { -1.0f, -1.0f, -1.0f };
 	m_field.area.max = { 1.0f, 1.0f, 1.0f };
+
+	//地面
+	m_terrain = Model::CreateFromOBJ("terrain.obj");
 }
 
 void GameScene::Update() {
@@ -74,7 +85,12 @@ void GameScene::Update() {
 
 	//シーン環境のオブジェクトを更新
 	UpdateCamera();
-	if (m_light) { m_light->Update(); }
+	if (m_directional_light) {
+		m_directional_light->Update();
+	}
+	if (m_point_light) {
+		m_point_light->Update();
+	}
 
 	/*--- オブジェクトを更新 ---*/
 
@@ -114,10 +130,13 @@ void GameScene::Draw() {
 	//=====================================================
 
 	m_model_common->SetPipelineState(command_list);
-	command_list->SetGraphicsRootConstantBufferView(3, m_light->GetGPUVirtualAddress());
+	command_list->SetGraphicsRootConstantBufferView(3, m_directional_light->GetGPUVirtualAddress());
+	command_list->SetGraphicsRootConstantBufferView(5, m_point_light->GetGPUVirtualAddress());
 
 	//モデルを描画
 	m_model->Draw(m_model_transform, m_camera);
+	//地面を描画
+	m_terrain->Draw(m_terrain_transform, m_camera);
 
 	//=====================================================
 	// パーティクル
@@ -162,21 +181,48 @@ void GameScene::ControlImGui() {
 		m_camera.SetRotation(rotation);
 	}
 
-	/*--- ライト ---*/
+	/*--- 平行ライト ---*/
 	if (ImGui::CollapsingHeader("DirectionalLight")) {
 		//向き
-		Vector3 direction = m_light->GetDirection().Normalized();
-		ImGui::DragFloat3("direction", &direction.x, 0.01f, -1.0f, 1.0f);
-		m_light->SetDirection(direction);
+		Vector3 direction = m_directional_light->GetDirection().Normalized();
+		ImGui::DragFloat3("direction###DirectionalLight::direction", &direction.x, 0.01f, -1.0f, 1.0f);
+		m_directional_light->SetDirection(direction);
 
 		//明るさ
-		float intensity = m_light->GetIntensity();
-		ImGui::SliderFloat("intensity", &intensity, 0.0f, 1.0f);
-		m_light->SetIntensity(intensity);
+		float intensity = m_directional_light->GetIntensity();
+		ImGui::SliderFloat("intensity###DirectionalLight::intensity", &intensity, 0.0f, 1.0f);
+		m_directional_light->SetIntensity(intensity);
 
 		//色
-		ImGui::ColorEdit4("color###DirectionalLight::color ", &light_color.x);
-		m_light->SetColor(light_color);
+		ImGui::ColorEdit4("color###DirectionalLight::color ", &m_directional_light_color.x);
+		m_directional_light->SetColor(m_directional_light_color);
+	}
+
+	/*--- ポイントライト ---*/
+	if (ImGui::CollapsingHeader("PointLight")) {
+		//位置
+		Vector3 position = m_point_light->GetPosition();
+		ImGui::DragFloat3("position###PointLight::position", &position.x, 0.01f);
+		m_point_light->SetPosition(position);
+
+		//明るさ
+		float intensity = m_point_light->GetIntensity();
+		ImGui::SliderFloat("intensity###PointLight::intensity", &intensity, 0.0f, 1.0f);
+		m_point_light->SetIntensity(intensity);
+
+		//最大範囲
+		float radius = m_point_light->GetRadius();
+		ImGui::DragFloat("radius###PointLight::radius", &radius, 0.1f, 0.0f, 10.0f);
+		m_point_light->SetRadius(radius);
+
+		//減衰率
+		float decay = m_point_light->GetDecay();
+		ImGui::DragFloat("decay###PointLight::decay", &decay, 0.01f, 0.0f, 1.0f);
+		m_point_light->SetDecay(decay);
+
+		//色
+		ImGui::ColorEdit4("color###PointLight::color ", &m_point_light_color.x);
+		m_point_light->SetColor(m_point_light_color);
 	}
 
 	ImGui::End();
@@ -224,6 +270,19 @@ void GameScene::ControlImGui() {
 		ImGui::DragFloat2("anchor point", &m_sprite_anchor_point.x, 0.1f, 0.0f, 1.0f);
 		ImGui::DragFloat2("texture left top", &m_sprite_texture_left_top.x, 0.1f);
 		ImGui::DragFloat2("texture size", &m_sprite_texture_size.x, 0.1f);
+	}
+
+	/*--- 地面 ---*/
+	if (ImGui::CollapsingHeader("Terrain")) {
+		//ライトタイプ
+		auto light_type = static_cast<int>(m_terrain->GetLightType());
+		ImGui::SliderInt("light type###Terrain::light_type", &light_type, 0, 2);
+		m_terrain->SetLightType(static_cast<uint32_t>(light_type));
+
+		//反射の鋭さ
+		float shininess = m_terrain->GetShininess();
+		ImGui::DragFloat("shininess###Terrain::shininess", &shininess, 0.01f, 0.0f, 256.0f);
+		m_terrain->SetShininess(shininess);
 	}
 
 	ImGui::End();

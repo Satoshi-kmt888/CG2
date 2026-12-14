@@ -28,6 +28,16 @@ struct Camera
 };
 ConstantBuffer<Camera> gCamera : register(b2);
 
+struct PointLight
+{
+    float32_t4 color;
+    float32_t3 position;
+    float intensity;
+    float radius;
+    float decay;
+};
+ConstantBuffer<PointLight> gPointLight : register(b3);
+
 Texture2D<float32_t4> gTexture : register(t0);
 SamplerState gSampler : register(s0);
 
@@ -43,8 +53,13 @@ PixelShaderOutput main(VertexShaderOutput input)
     
     PixelShaderOutput output;
     
-    float cos = 0.0f;
-    float NdotL = dot(normalize(input.normal), -gDirectionalLight.direction);
+    float32_t3 pointLightDirection = normalize(input.worldPosition - gPointLight.position);
+    
+    float cosDirectionalLight = 0.0f;
+    float NdotLDirectionalLight = dot(normalize(input.normal), -gDirectionalLight.direction);
+    
+    float cosPointLight = 0.0f;
+    float NdotLPointLight = dot(normalize(input.normal), -pointLightDirection);
     
     switch (gMaterial.lightType)
     {
@@ -54,12 +69,14 @@ PixelShaderOutput main(VertexShaderOutput input)
         
         case 1:
         {
-                cos = saturate(NdotL);
+                cosDirectionalLight = saturate(NdotLDirectionalLight);
+                cosPointLight = saturate(NdotLPointLight);
                 break;
             }
         case 2:
         {
-                cos = pow(NdotL * 0.5f + 0.5f, 2.0f);
+                cosDirectionalLight = pow(NdotLDirectionalLight * 0.5f + 0.5f, 2.0f);
+                cosPointLight = pow(NdotLPointLight * 0.5f + 0.5f, 2.0f);
                 break;
             }
     }
@@ -70,21 +87,44 @@ PixelShaderOutput main(VertexShaderOutput input)
     }
     else
     {
+        float32_t3 toEye = normalize(gCamera.worldPosition - input.worldPosition);
+        
+        float NdotH = 0.0f;
+        float specularPow = 0.0f;
+        float32_t3 halfVector = { 0.0f, 0.0f, 0.0f };
+        
+        //減衰
+        float32_t distance = length(gPointLight.position - input.worldPosition);
+        float32_t factor = pow(saturate(-distance / gPointLight.radius + 1.0f), gPointLight.decay);
+        
+        //平行ライト
         //拡散反射
-        float32_t3 diffuse = gMaterial.color.rgb * textureColor.rgb * gDirectionalLight.color.rgb * cos * gDirectionalLight.intensity;
-        float32_t3 specular = { 0.0f, 0.0f, 0.0f };
-        if (NdotL > 0.0f)
+        float32_t3 diffuseDirectionalLight = gMaterial.color.rgb * textureColor.rgb * gDirectionalLight.color.rgb * cosDirectionalLight * gDirectionalLight.intensity;
+        float32_t3 specularDirectionalLight = { 0.0f, 0.0f, 0.0f };
+        if (NdotLDirectionalLight > 0.0f)
         {
-            float32_t3 toEye = normalize(gCamera.worldPosition - input.worldPosition);
-            float32_t3 halfVector = normalize(-gDirectionalLight.direction + toEye);
+            halfVector = normalize(-gDirectionalLight.direction + toEye);
             float NdotH = dot(normalize(input.normal), halfVector);
             float specularPow = pow(saturate(NdotH), gMaterial.shininess);
-    
             //鏡面反射
-            specular = gDirectionalLight.color.rgb * gDirectionalLight.intensity * specularPow * float32_t3(1.0f, 1.0f, 1.0f); //物体の鏡面反射色(materialで設定できると良い)
+            specularDirectionalLight = gDirectionalLight.color.rgb * gDirectionalLight.intensity * specularPow * float32_t3(1.0f, 1.0f, 1.0f); //物体の鏡面反射色(materialで設定できると良い)
         }
+        
+        //ポイントライト
+        //拡散反射
+        float32_t3 diffusePointLight = gMaterial.color.rgb * textureColor.rgb * gPointLight.color.rgb * cosPointLight * gPointLight.intensity * factor;
+        float32_t3 specularPointLight = { 0.0f, 0.0f, 0.0f };
+        if (NdotLPointLight > 0.0f)
+        {
+            halfVector = normalize(-pointLightDirection + toEye);
+            NdotH = dot(normalize(input.normal), halfVector);
+            specularPow = pow(saturate(NdotH), gMaterial.shininess);
+            //鏡面反射
+            specularPointLight = gPointLight.color.rgb * gPointLight.intensity * specularPow * float32_t3(1.0f, 1.0f, 1.0f) * factor;
+        }
+        
         //最終的なカラー
-        output.color.rgb = diffuse + specular; //拡散反射+鏡面反射
+        output.color.rgb = diffuseDirectionalLight + specularDirectionalLight + diffusePointLight + specularPointLight; //拡散反射+鏡面反射
         output.color.a = gMaterial.color.a * textureColor.a;
     }
     

@@ -21,6 +21,7 @@
 
 class Input;
 class DirectionalLight;
+class PointLight;
 class Sprite;
 class Model;
 class ParticleSystem;
@@ -71,9 +72,12 @@ private:
 	DebugCamera m_debug_camera{};
 	bool m_is_debug_camera_enabled = false;
 
-	//ライト
-	std::unique_ptr<DirectionalLight> m_light;
-	Vector4 light_color = { 1.0f, 1.0f, 1.0f, 1.0f };
+	//平行ライト
+	std::unique_ptr<DirectionalLight> m_directional_light;
+	Vector4 m_directional_light_color = { 1.0f, 1.0f, 1.0f, 1.0f };
+	//ポイントライト
+	std::unique_ptr<PointLight> m_point_light;
+	Vector4 m_point_light_color = { 1.0f, 1.0f, 1.0f, 1.0f };
 
 	//描画前準備クラス
 	SpriteCommon* m_sprite_common = nullptr;
@@ -101,5 +105,9 @@ private:
 	//フィールド
 	AccelerationField m_field;
 	bool m_is_field_enabled = false;
+
+	//地面
+	std::unique_ptr<Model> m_terrain;
+	WorldTransform m_terrain_transform{};
 };
 
