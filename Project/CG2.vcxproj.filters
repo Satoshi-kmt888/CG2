@@ -31,17 +31,11 @@
     <Filter Include="Resource\Shader">
       <UniqueIdentifier>{c938937c-2b87-4d63-8ba7-2ef0dd5c6703}</UniqueIdentifier>
     </Filter>
-    <Filter Include="External">
-      <UniqueIdentifier>{9f585e87-2a14-4ce4-98e4-5c70ff16f056}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Source\2d">
       <UniqueIdentifier>{2018b6db-7f10-4af2-b59c-4e1a404179f2}</UniqueIdentifier>
     </Filter>
     <Filter Include="Source\3d">
       <UniqueIdentifier>{11832291-2fd6-4086-bcef-45ce68401122}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="External\imgui">
-      <UniqueIdentifier>{9d33d20f-1b76-44a1-a266-1d0826db3124}</UniqueIdentifier>
     </Filter>
     <Filter Include="Source\Geometry">
       <UniqueIdentifier>{974a303b-a82a-43ec-9c13-ad14fc441c63}</UniqueIdentifier>
@@ -161,27 +155,6 @@
     </ClCompile>
     <ClCompile Include="Source\Pipeline\PipelineParticle.cpp">
       <Filter>Source\Pipeline</Filter>
-    </ClCompile>
-    <ClCompile Include="External\imgui\imgui.cpp">
-      <Filter>External\imgui</Filter>
-    </ClCompile>
-    <ClCompile Include="External\imgui\imgui_demo.cpp">
-      <Filter>External\imgui</Filter>
-    </ClCompile>
-    <ClCompile Include="External\imgui\imgui_draw.cpp">
-      <Filter>External\imgui</Filter>
-    </ClCompile>
-    <ClCompile Include="External\imgui\imgui_impl_dx12.cpp">
-      <Filter>External\imgui</Filter>
-    </ClCompile>
-    <ClCompile Include="External\imgui\imgui_impl_win32.cpp">
-      <Filter>External\imgui</Filter>
-    </ClCompile>
-    <ClCompile Include="External\imgui\imgui_tables.cpp">
-      <Filter>External\imgui</Filter>
-    </ClCompile>
-    <ClCompile Include="External\imgui\imgui_widgets.cpp">
-      <Filter>External\imgui</Filter>
     </ClCompile>
     <ClCompile Include="Source\2d\SpriteCommon.cpp">
       <Filter>Source\2d</Filter>
@@ -344,30 +317,6 @@
     <ClInclude Include="Source\Pipeline\PipelineParticle.h">
       <Filter>Source\Pipeline</Filter>
     </ClInclude>
-    <ClInclude Include="External\imgui\imconfig.h">
-      <Filter>External\imgui</Filter>
-    </ClInclude>
-    <ClInclude Include="External\imgui\imgui.h">
-      <Filter>External\imgui</Filter>
-    </ClInclude>
-    <ClInclude Include="External\imgui\imgui_impl_dx12.h">
-      <Filter>External\imgui</Filter>
-    </ClInclude>
-    <ClInclude Include="External\imgui\imgui_impl_win32.h">
-      <Filter>External\imgui</Filter>
-    </ClInclude>
-    <ClInclude Include="External\imgui\imgui_internal.h">
-      <Filter>External\imgui</Filter>
-    </ClInclude>
-    <ClInclude Include="External\imgui\imstb_rectpack.h">
-      <Filter>External\imgui</Filter>
-    </ClInclude>
-    <ClInclude Include="External\imgui\imstb_textedit.h">
-      <Filter>External\imgui</Filter>
-    </ClInclude>
-    <ClInclude Include="External\imgui\imstb_truetype.h">
-      <Filter>External\imgui</Filter>
-    </ClInclude>
     <ClInclude Include="Source\2d\SpriteCommon.h">
       <Filter>Source\2d</Filter>
     </ClInclude>
@@ -435,10 +384,5 @@
     <FxCompile Include="Resource\Shader\Particle.VS.hlsl">
       <Filter>Resource\Shader</Filter>
     </FxCompile>
-  </ItemGroup>
-  <ItemGroup>
-    <Text Include="External\imgui\LICENSE.txt">
-      <Filter>External\imgui</Filter>
-    </Text>
   </ItemGroup>
 </Project>
