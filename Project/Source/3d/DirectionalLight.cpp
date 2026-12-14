@@ -1,33 +1,24 @@
 #include "DirectionalLight.h"
 
-#include "Graphics/D3D12Utility.h"
 #include "Graphics/GraphicsSystem.h"
 
 DirectionalLight::DirectionalLight() = default;
 
-DirectionalLight::~DirectionalLight() {
-	if (constantBufferResource_ && constantBufferData_) {
-		constantBufferResource_->Unmap(0, nullptr);
-		constantBufferData_ = nullptr;
+DirectionalLight::~DirectionalLight() = default;
+
+bool DirectionalLight::Initialize() {
+	if (!m_buffer.Create(GraphicsSystem::GetInstance()->GetDevice())) {
+		return false;
 	}
-}
 
-void DirectionalLight::Initialize() {
-	//定数バッファリソースの作成
-	constantBufferResource_ = D3D12Utility::CreateBufferResource(GraphicsSystem::GetInstance()->GetDevice(), sizeof(ConstantBufferData));
-	//書き込むためのアドレスを取得
-	constantBufferResource_->Map(0, nullptr, reinterpret_cast<void**>(&constantBufferData_));
-
-	//一度更新を行う
+	//使用しない場合でもGPUデータの転送をしておく
 	Update();
+
+	return true;
 }
 
 void DirectionalLight::Update() {
-	if (!constantBufferData_) {
-		return;
-	}
-
-	constantBufferData_->color = color_;
-	constantBufferData_->direction = direction_;
-	constantBufferData_->intensity = intensity_;
+	m_buffer->color = m_color;
+	m_buffer->direction = m_direction;
+	m_buffer->intensity = m_is_enabled ? m_intensity : 0.0f;
 }

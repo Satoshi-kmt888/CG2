@@ -1,23 +1,21 @@
 #pragma once
 
+#include "Graphics/ConstantBuffer.h"
+#include "Light.h"
 #include "Math/Vector3.h"
 #include "Math/Vector4.h"
 
 #include <d3d12.h>
-#include <wrl/client.h>
 
 /// <summary>
 /// 平行光源を管理するクラス
 /// </summary>
-class DirectionalLight {
+class DirectionalLight : public Light {
 public:
-	/// <summary>
-	/// GPU側の定数バッファへ転送するためのライトデータ
-	/// </summary>
 	struct ConstantBufferData {
-		Vector4 color;     //<! ライトの色
-		Vector3 direction; //<! ライトの向き
-		float intensity;   //<! 輝度
+		Vector4 color;     //色
+		Vector3 direction; //向き
+		float intensity;   //輝度
 	};
 
 	//=========================================================
@@ -25,35 +23,24 @@ public:
 	//=========================================================
 
 	DirectionalLight();
-	~DirectionalLight();
+	~DirectionalLight() override;
 
-	/// <summary>
-	/// 初期化
-	/// </summary>
-	void Initialize();
-
-	/// <summary>
-	/// 更新処理
-	/// </summary>
-	void Update();
+	bool Initialize() override;
+	void Update() override;
 
 	D3D12_GPU_VIRTUAL_ADDRESS GetGPUVirtualAddress() const {
-		return constantBufferResource_->GetGPUVirtualAddress();
+		return m_buffer.GetGPUAddress();
 	}
 
 	//=========================================================
 	// accessor
 	//=========================================================
 
-	const Vector3& GetDirection() const { return direction_; }
-	const Vector4& GetColor() const { return color_; }
-	float GetIntensity() const { return intensity_; }
+	const Vector3& GetDirection() const { return m_direction; }
 
 	//---------------------------------------------------------
 
-	void SetDirection(const Vector3& direction) { direction_ = direction.Normalized(); }
-	void SetColor(const Vector4& color) { color_ = color; }
-	void SetIntensity(const float intensity) { intensity_ = intensity; }
+	void SetDirection(const Vector3& direction) { m_direction = direction.Normalized(); }
 
 private:
 	//=========================================================
@@ -61,11 +48,8 @@ private:
 	//=========================================================
 
 	//CPU側の設定値
-	Vector3 direction_ = { 0.0f, -1.0f, 0.0f };
-	Vector4 color_ = { 1.0f, 1.0f, 1.0f, 1.0f };
-	float intensity_ = 1.0f;
+	Vector3 m_direction = { 0.0f, -1.0f, 0.0f }; //向き
 
 	//GPUリソース
-	Microsoft::WRL::ComPtr<ID3D12Resource> constantBufferResource_ = nullptr;
-	ConstantBufferData* constantBufferData_ = nullptr;
+	ConstantBuffer<ConstantBufferData> m_buffer;
 };

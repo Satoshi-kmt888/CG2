@@ -75,13 +75,10 @@ private:
 
 	//平行ライト
 	std::unique_ptr<DirectionalLight> m_directional_light;
-	Vector4 m_directional_light_color = { 1.0f, 1.0f, 1.0f, 1.0f };
 	//ポイントライト
 	std::unique_ptr<PointLight> m_point_light;
-	Vector4 m_point_light_color = { 1.0f, 1.0f, 1.0f, 1.0f };
 	//スポットライト
 	std::unique_ptr<SpotLight> m_spot_light;
-	Vector4 m_spot_light_color = { 1.0f, 1.0f, 1.0f, 1.0f };
 
 	//描画前準備クラス
 	SpriteCommon* m_sprite_common = nullptr;

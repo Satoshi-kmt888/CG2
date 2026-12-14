@@ -1,42 +1,37 @@
+#define NOMINMAX
 #include "SpotLight.h"
 
-#include "Graphics/D3D12Utility.h"
 #include "Graphics/GraphicsSystem.h"
+
+#include <algorithm>
+
+namespace {
+	constexpr float k_epsilon = 1e-5f;
+}
 
 SpotLight::SpotLight() = default;
 
-SpotLight::~SpotLight() {
-	if (m_constant_buffer_resource && m_constant_buffer_data) {
-		m_constant_buffer_resource->Unmap(0, nullptr);
-		m_constant_buffer_data = nullptr;
+SpotLight::~SpotLight() = default;
+
+bool SpotLight::Initialize() {
+	if (!m_buffer.Create(GraphicsSystem::GetInstance()->GetDevice())) {
+		return false;
 	}
-}
 
-void SpotLight::Initialize() {
-	//定数バッファリソースの作成
-	m_constant_buffer_resource = D3D12Utility::CreateBufferResource(GraphicsSystem::GetInstance()->GetDevice(), sizeof(ConstantBufferData));
-	//書き込むためのアドレスを取得
-	m_constant_buffer_resource->Map(0, nullptr, reinterpret_cast<void**>(&m_constant_buffer_data));
-
-	//一度更新を行う
+	//使用しない場合でもGPUデータの転送をしておく
 	Update();
+
+	return true;
 }
 
 void SpotLight::Update() {
-	if (!m_constant_buffer_data) {
-		return;
-	}
-
-	m_constant_buffer_data->color = m_color;
-	m_constant_buffer_data->position = m_position;
-	m_constant_buffer_data->intensity = m_intensity;
-	m_constant_buffer_data->direction = m_direction;
-	m_constant_buffer_data->distance = m_distance;
-	m_constant_buffer_data->decay = m_decay;
-	m_constant_buffer_data->cos_angle = m_cos_angle;
-	m_constant_buffer_data->cos_falloff_start = m_cos_falloff_start;
-
-	if (m_cos_angle == m_cos_falloff_start) {
-		m_cos_falloff_start = m_cos_angle + 0.1f;
-	}
+	m_buffer->color = m_color;
+	m_buffer->position = m_position;
+	m_buffer->intensity = m_is_enabled ? m_intensity : 0.0f;
+	m_buffer->direction = m_direction;
+	m_buffer->distance = m_distance;
+	m_buffer->decay = m_decay;
+	m_buffer->cos_angle = m_cos_angle;
+	m_cos_falloff_start = std::max(m_cos_falloff_start, m_cos_angle + k_epsilon);
+	m_buffer->cos_falloff_start = m_cos_falloff_start;
 }

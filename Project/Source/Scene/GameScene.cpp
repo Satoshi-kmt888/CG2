@@ -191,6 +191,11 @@ void GameScene::ControlImGui() {
 
 	/*--- 平行ライト ---*/
 	if (ImGui::CollapsingHeader("DirectionalLight")) {
+		//色
+		Vector4 color = m_directional_light->GetColor();
+		ImGui::ColorEdit4("color###DirectionalLight::color ", &color.x);
+		m_directional_light->SetColor(color);
+
 		//向き
 		Vector3 direction = m_directional_light->GetDirection().Normalized();
 		ImGui::DragFloat3("direction###DirectionalLight::direction", &direction.x, 0.01f, -1.0f, 1.0f);
@@ -198,16 +203,22 @@ void GameScene::ControlImGui() {
 
 		//明るさ
 		float intensity = m_directional_light->GetIntensity();
-		ImGui::SliderFloat("intensity###DirectionalLight::intensity", &intensity, 0.0f, 1.0f);
+		ImGui::DragFloat("intensity###DirectionalLight::intensity", &intensity, 0.01f, 0.0f, 5.0f);
 		m_directional_light->SetIntensity(intensity);
 
-		//色
-		ImGui::ColorEdit4("color###DirectionalLight::color ", &m_directional_light_color.x);
-		m_directional_light->SetColor(m_directional_light_color);
+		//有効化
+		bool is_enabled = m_directional_light->IsEnabled();
+		ImGui::Checkbox("enabled###DirectionalLight::is_enabled", &is_enabled);
+		m_directional_light->SetEnabled(is_enabled);
 	}
 
 	/*--- ポイントライト ---*/
 	if (ImGui::CollapsingHeader("PointLight")) {
+		//色
+		Vector4 color = m_point_light->GetColor();
+		ImGui::ColorEdit4("color###PointLight::color ", &color.x);
+		m_point_light->SetColor(color);
+
 		//位置
 		Vector3 position = m_point_light->GetPosition();
 		ImGui::DragFloat3("position###PointLight::position", &position.x, 0.01f);
@@ -215,7 +226,7 @@ void GameScene::ControlImGui() {
 
 		//明るさ
 		float intensity = m_point_light->GetIntensity();
-		ImGui::SliderFloat("intensity###PointLight::intensity", &intensity, 0.0f, 10.0f);
+		ImGui::DragFloat("intensity###PointLight::intensity", &intensity, 0.01f, 0.0f, 5.0f);
 		m_point_light->SetIntensity(intensity);
 
 		//最大範囲
@@ -228,13 +239,19 @@ void GameScene::ControlImGui() {
 		ImGui::DragFloat("decay###PointLight::decay", &decay, 0.01f, 0.1f, 5.0f);
 		m_point_light->SetDecay(decay);
 
-		//色
-		ImGui::ColorEdit4("color###PointLight::color ", &m_point_light_color.x);
-		m_point_light->SetColor(m_point_light_color);
+		//有効化
+		bool is_enabled = m_point_light->IsEnabled();
+		ImGui::Checkbox("enabled###PointLight::is_enabled", &is_enabled);
+		m_point_light->SetEnabled(is_enabled);
 	}
-	
+
 	/*--- スポットライト ---*/
 	if (ImGui::CollapsingHeader("SpotLight")) {
+		//色
+		Vector4 color = m_spot_light->GetColor();
+		ImGui::ColorEdit4("color###SpotLight::color ", &color.x);
+		m_spot_light->SetColor(color);
+
 		//位置
 		Vector3 position = m_spot_light->GetPosition();
 		ImGui::DragFloat3("position###SpotLight::position", &position.x, 0.01f);
@@ -242,18 +259,23 @@ void GameScene::ControlImGui() {
 
 		//明るさ
 		float intensity = m_spot_light->GetIntensity();
-		ImGui::DragFloat("intensity###SpotLight::intensity", &intensity, 0.1f, 0.0f, 10.0f);
+		ImGui::DragFloat("intensity###SpotLight::intensity", &intensity, 0.01f, 0.0f, 5.0f);
 		m_spot_light->SetIntensity(intensity);
 
 		//向き
 		Vector3 direction = m_spot_light->GetDirection();
-		ImGui::SliderFloat3("direction###SpotLight::direction", &direction.x, -1.0f, 1.0f);
+		ImGui::DragFloat3("direction###SpotLight::direction", &direction.x, 0.01f, -1.0f, 1.0f);
 		m_spot_light->SetDirection(direction);
 
 		//距離
 		float distance = m_spot_light->GetDistance();
 		ImGui::DragFloat("distance###SpotLight::distance", &distance, 0.01f, 0.1f);
 		m_spot_light->SetDistance(distance);
+
+		//減衰率
+		float decay = m_spot_light->GetDecay();
+		ImGui::DragFloat("decay###SpotLight::decay", &decay, 0.01f, 0.1f, 5.0f);
+		m_spot_light->SetDecay(decay);
 
 		//アングル
 		float cos_angle = m_spot_light->GetCosAngle();
@@ -265,14 +287,10 @@ void GameScene::ControlImGui() {
 		ImGui::SliderFloat("cos falloff start###SpotLight::cos_falloff_start", &cos_falloff_start, 0.0f, 0.99f);
 		m_spot_light->SetCosFalloffStart(cos_falloff_start);
 
-		//減衰率
-		float decay = m_spot_light->GetDecay();
-		ImGui::DragFloat("decay###SpotLight::decay", &decay, 0.01f, 0.1f, 5.0f);
-		m_spot_light->SetDecay(decay);
-
-		//色
-		ImGui::ColorEdit4("color###SpotLight::color ", &m_spot_light_color.x);
-		m_spot_light->SetColor(m_spot_light_color);
+		//有効化
+		bool is_enabled = m_spot_light->IsEnabled();
+		ImGui::Checkbox("enabled###SpotLight::is_enabled", &is_enabled);
+		m_spot_light->SetEnabled(is_enabled);
 	}
 
 	ImGui::End();
